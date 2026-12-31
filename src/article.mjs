@@ -2,6 +2,8 @@
 import {site} from './config.mjs';
 import {esc, footer, icon} from './page.mjs';
 
+// A price reads the same in both directions of writing.
+const sums = (html) => html.replace(/\$(\d+(?:\.\d+)?)|(\d+(?:\.\d+)?)\$/g, (_, a, b) => `<bdi dir="ltr">$${a || b}</bdi>`);
 const homes = ['download', 'server', 'mac', 'price', 'support', 'editions'], size = {tech: [1680, 1050], boxes: [1680, 1050], server: [1680, 1050], mac: [1680, 1050], take: [1200, 750], taken: [1200, 750]};
 export const shots = ['address', 'boxes', 'choose', 'mac', 'plug', 'server', 'service', 'take', 'taken', 'tech'];
 
@@ -20,7 +22,7 @@ export function split(file) {
  */
 export function render(body, {link, words, root, lang}) {
   const toc = [], faq = [], out = [], cell = (v) => v === '+' ? `<span class="yes">${icon('check')}${esc(words.yes)}</span>` : v === '-' ? `<span class="nope">${icon('dash')}${esc(words.no)}</span>` : line(v);
-  const line = (s) => esc(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, text, to) => { const [href, more] = link(to.replace(/&amp;/g, '&')); return `<a href="${esc(href)}"${more}>${text}</a>`; });
+  const line = (s) => sums(esc(s)).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, text, to) => { const [href, more] = link(to.replace(/&amp;/g, '&')); return `<a href="${esc(href)}"${more}>${text}</a>`; });
   const plain = (s) => s.replace(/\*\*/g, '').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1');
   for (const block of body.split(/\n{2,}/)) for (const part of block.split(/\n(?=\? |#{2,3} |\| |!)|(?<=^#{2,3} .*)\n|(?<=^!.*)\n|(?<=^\|.*)\n(?!\|)/).reduce((all, p) => { if (p.startsWith('|') && all.at(-1)?.startsWith('|')) all[all.length - 1] += '\n' + p; else all.push(p); return all; }, [])) {
     const text = part.trim(); if (!text) continue; const rows = text.split('\n');
@@ -104,13 +106,13 @@ export function article(t, w, id, {lang, all, css, js, index, data}) {
       const link = (place) => { if (place.startsWith('https://')) return [place, ' target="_blank" rel="noopener"']; if (place[0] === '#' && homes.includes(place.slice(1))) return [home + place, '']; const other = all[place]; if (!other?.texts[lang]) throw new Error(`${id}.${lang}: no page ${place}`); return [to(other.path), '']; };
       const {html, toc, faq} = render(prices(a.body, data), {link, words: t.ui, root, lang}), related = p.related.filter((r) => all[r]?.texts[lang]);
       return `<div class="page"><article>
-<h1>${esc(prices(a.h1, data))}</h1><p class="lead">${esc(prices(a.intro, data))}</p>
+<h1>${esc(prices(a.h1, data))}</h1><p class="lead">${sums(esc(prices(a.intro, data)))}</p>
 <p class="small">Fixxxo · ${esc(w.updated)} <time datetime="${p.updated}">${day(p.updated, lang)}</time></p>
 ${html}
 ${faq.length ? `<h2 id="faq">${esc(w.faq)}</h2><div class="asked">${faq.map((f) => f[2]).join('')}</div>` : ''}
 ${p.sources.length ? `<div class="origin"><h2>${esc(w.sources)}</h2><p>${esc(w.checked.replace('{date}', day(p.updated, lang)))}</p><p>${p.sources.map(([n, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener nofollow"><bdi>${esc(n)}</bdi></a>`).join(' · ')}</p>${p.name ? `<p>${esc(w.marks.replace('{name}', p.name))}</p>` : ''}</div>` : ''}
 </article>
-<div class="side"><div class="buy"><b>${esc(w.card)}</b><p>${esc(prices(w.from, data))}</p><a class="btn" href="${home}#download">${icon('down')}<span>${esc(t.ui.now)}</span></a><a class="btn quiet" href="${esc(data.links.whatsapp)}" target="_blank" rel="noopener" data-ev="whatsapp">${esc(w.ask)}</a></div>
+<div class="side"><div class="buy"><b>${esc(w.card)}</b><p>${sums(esc(prices(w.from, data)))}</p><a class="btn" href="${home}#download">${icon('down')}<span>${esc(t.ui.now)}</span></a><a class="btn quiet" href="${esc(data.links.whatsapp)}" target="_blank" rel="noopener" data-ev="whatsapp">${esc(w.ask)}</a></div>
 <nav aria-label="${esc(w.contents)}"><b>${esc(w.contents)}</b>${toc.map(([i, n]) => `<a href="#${i}">${esc(n)}</a>`).join('')}${faq.length ? `<a href="#faq">${esc(w.faq)}</a>` : ''}</nav></div></div>
 ${related.length ? `<section class="more"><h2>${esc(w.related)}</h2><ul class="cards">${related.map((r) => card(all[r], all[r].texts[lang], to, w, data)).join('')}</ul></section>` : ''}`; }});
 }
@@ -121,6 +123,6 @@ export function hub(t, w, kind, {lang, all, css, js, index, data}) {
   return shell(t, w, {lang, path: kind, has, title: w[kind + 'Title'], desc: w[kind + 'Desc'], type: 'website', crumbs: [], css, js, index, data,
     schema: (url) => [{'@type': kind === 'blog' ? 'Blog' : 'CollectionPage', name: w[kind + 'H'], description: w[kind + 'Desc'], url, inLanguage: lang}],
     main: ({to}) => `<h1>${esc(w[kind + 'H'])}</h1><p class="lead">${esc(w[kind + 'P'])}</p>
-${kind === 'compare' ? table(w.table[0], w.table.slice(1).map((r) => r.map((c) => prices(c, data))), esc) : ''}
+${kind === 'compare' ? table(w.table[0], w.table.slice(1).map((r) => r.map((c) => prices(c, data))), (c) => sums(esc(c))) : ''}
 <ul class="cards">${list.map((p) => card(p, p.texts[lang], to, w, data)).join('')}</ul>`});
 }
