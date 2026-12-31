@@ -82,7 +82,7 @@ ${shown.map((l) => `<link rel="alternate" hreflang="${l}" href="${at(l)}">`).joi
 ${main({root, home, to: (p) => root + (lang === 'en' ? '' : lang + '/') + p + '/' + index})}
 </main>
 ${footer(t, {lang, root, index, data, inner: home})}
-<div class="dock" id="dock" hidden><a class="btn" href="${home}#download">${icon('down')}<span>${esc(t.ui.now)}</span></a></div>
+<div class="dock" id="dock" role="region" aria-label="${esc(t.ui.now)}" hidden><a class="btn" href="${home}#download">${icon('down')}<span>${esc(t.ui.now)}</span></a></div>
 <aside id="offer" hidden>${shown.map((l) => `<a href="${there(l)}" lang="${l}" dir="${l === 'ar' ? 'rtl' : 'ltr'}" data-lang="${l}" hidden>${esc(data.offer[l])}</a>`).join('')}<button type="button" aria-label="${esc(t.ui.close)}">${icon('close')}</button></aside>
 <dialog id="viewer" aria-label="${esc(t.ui.zoom)}"><button type="button" aria-label="${esc(t.ui.close)}">${icon('close')}</button><div><img alt=""></div></dialog>
 <script src="${root}js/site.js?${js}"></script>
