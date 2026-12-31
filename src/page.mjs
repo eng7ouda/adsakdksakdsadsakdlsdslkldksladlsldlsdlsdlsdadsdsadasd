@@ -18,12 +18,12 @@ export function page(t, {lang, root, index, css, js, here, data}) {
   const rtl = lang === 'ar', shots = rtl ? 'ar' : 'en', home = lang === 'en' ? site : site + lang + '/', dir = (l) => (l === 'en' ? root || './' : root + l + '/') + index;
   const cell = (v) => v === '+' ? `<span class="yes">${icon('check')}${esc(t.ui.yes)}</span>` : v === '-' ? `<span class="nope">${icon('dash')}${esc(t.ui.no)}</span>` : `<bdi>${esc(v)}</bdi>`;
   const table = (cls, head, rows, name) => `<table class="${cls}" aria-label="${esc(name)}"><thead><tr>${head.map((h) => `<th scope="col">${h === 'Mac' ? apple : ''}<bdi>${esc(h)}</bdi></th>`).join('')}</tr></thead><tbody>${rows.map(([h, ...cells]) => `<tr><th scope="row">${esc(h)}</th>${cells.map((c, i) => `<td data-l="${esc(head[i + 1])}">${cell(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
-  const size = {tech: [1680, 1050], boxes: [1680, 1050], server: [1680, 1050], mac: [1680, 1050], take: [1200, 750], taken: [1200, 750]};
+  const logo = (name) => social(name, root), size = {chat: [1680, 1050], bell: [1680, 1050], tech: [1680, 1050], boxes: [1680, 1050], server: [1680, 1050], mac: [1680, 1050], take: [1200, 750], taken: [1200, 750]};
   const shot = (name, alt, eager) => { const [w, h] = size[name] || [840, 1120]; return `<button class="shot" type="button" data-zoom aria-label="${esc(t.ui.zoom)}: ${esc(alt)}"><img src="${root}assets/shots/${name}-${shots}.webp" alt="${esc(alt)}" width="${w}" height="${h}"${eager ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async"></button>`; };
   const out = (href, text, cls, more = '') => `<a class="${cls}" href="${esc(href)}" target="_blank" rel="noopener"${more}>${text}</a>`;
-  const go = (id, cls = 'btn') => { const p = programs[id], text = p.download && ['server', 'mac'].includes(id) ? t.ui.now : t[id].b; return p.state === 'off' || !(p.download || p.order) ? `<span class="${cls} dead">${esc(t.ui.off)}</span>` : out(p.download || p.order, (p.download ? icon('down') : '') + `<span>${esc(text)}</span>`, cls, ` data-ev="${p.download ? 'download' : p.state === 'soon' ? 'notify' : 'order'}-${id}"`); };
+  const go = (id, cls = 'btn') => { const p = programs[id], text = p.download && ['server', 'mac'].includes(id) ? t.ui.now : t[id].b; return p.state === 'off' || !(p.download || p.order) ? `<span class="${cls} dead">${esc(t.ui.off)}</span>` : out(p.download || p.order, (p.download ? icon('down') : logo('whatsapp')) + `<span>${esc(text)}</span>`, p.download ? cls : 'btn whatsapp', ` data-ev="${p.download ? 'download' : p.state === 'soon' ? 'notify' : 'order'}-${id}"`); };
   // Where an edition is presented: the subscription first, the download beside it.
-  const both = (id, gold = '') => { const p = programs[id]; return p.state === 'available' && p.order && p.download ? out(p.order, `<span>${esc(id === 'server' ? t.server.b : t.price.b)}</span>`, 'btn' + gold, ` data-ev="order-${id}"`) + go(id, 'btn quiet') : go(id, 'btn' + gold); };
+  const both = (id, gold = '') => { const p = programs[id]; return p.state === 'available' && p.order && p.download ? out(p.order, logo('whatsapp') + `<span>${esc(id === 'server' ? t.server.b : t.price.b)}</span>`, 'btn whatsapp', ` data-ev="order-${id}"`) + go(id, 'btn quiet') : go(id, 'btn' + gold); };
   const state = (id) => programs[id].state === 'soon' ? t.ui.soon : programs[id].state === 'off' ? t.ui.off : id === 'client' ? t.ui.free : id === 'mac' ? t.macs.status : t.ui.available;
   // An offer stands beside the usual price, and js/site.js takes it away after its last day.
   const sum = (id) => { const {price, offer} = programs[id]; return `<b dir="ltr" class="usual">$${price}</b>${offer ? `<b dir="ltr" class="offer" data-until="${esc(offer.until)}">$${offer.price}</b>` : ''}`; };
@@ -59,7 +59,6 @@ export function page(t, {lang, root, index, css, js, here, data}) {
   <h2>${esc(t.port.h)}</h2><p class="lead">${esc(t.port.p)}</p>
   ${steps(t.port.steps, ['choose', 'address', 'plug'])}
   <div class="show">${shot('tech', 'Fixxxo Share Technician')}${facts(t.port.f)}</div>
-  <div class="next"><span class="tag">${esc(t.ui.soon)}</span><h3>${esc(t.chat[0])}</h3><p>${esc(t.chat[1])}</p></div>
   <p class="warn">${esc(t.port.warn)}</p>
 </div></section>`,
     boxes: `<section class="box" id="boxes"><div class="wide">
@@ -68,6 +67,12 @@ export function page(t, {lang, root, index, css, js, here, data}) {
   ${facts(t.box.f)}
   <p class="warn">${esc(t.box.warn)}</p>
 </div></section>`,
+    chat: `<section class="wide talk" id="chat">
+  ${parseFloat(programs.tech.version) < 7 ? `<p class="tag">${esc(t.chat.tag)}</p>` : ''}<h2>${esc(t.chat.h)}</h2><p class="lead">${esc(t.chat.p)}</p>
+  <div class="show">${shot('chat', t.chat.h)}${facts(t.chat.f)}</div>
+  <div class="show bird"><div><h3>${esc(t.chat.b)}</h3><p>${esc(t.chat.bp)}</p>${facts(t.chat.g)}</div><div class="perch" id="perch" data-bell="${rtl ? 39.4 : 34.1}"><button type="button" class="btn quiet" id="fly" hidden>${esc(t.chat.fly)}</button>${shot('bell', t.chat.b)}</div></div>
+  <div class="flyer" id="bird" aria-hidden="true" hidden>${bird}</div>
+</section>`,
     server: `<section class="night" id="server"><div class="wide">
   <div><p class="gold"><bdi>FIXXXO SHARE SERVER</bdi></p><h2>${esc(t.srv.h)}</h2><p class="lead">${esc(t.srv.p)}</p>${facts(t.srv.f)}<p class="act">${both('server', ' goldbtn')}</p><p class="small">${esc(t.srv.note)}</p></div>
   ${picture('server')}
@@ -85,18 +90,18 @@ export function page(t, {lang, root, index, css, js, here, data}) {
 </section>`,
     price: `<section class="band" id="price"><div class="wide">
   <h2>${esc(t.price.h)}</h2>
-  <div class="prices">${on('tech', 'server', 'mac').map((id) => price(id, t.price[id[0]], programs[id].state === 'soon' ? t.price.ms : id === 'mac' ? t.price.mn : '', programs[id].state === 'available' && programs[id].order ? out(programs[id].order, esc(t.price.b), id === 'server' ? 'btn goldbtn' : 'btn', ` data-ev="order-${id}"`) : go(id, 'btn quiet'))).join('')}</div>
+  <div class="prices">${on('tech', 'server', 'mac').map((id) => price(id, t.price[id[0]], programs[id].state === 'soon' ? t.price.ms : id === 'mac' ? t.price.mn : '', programs[id].state === 'available' && programs[id].order ? out(programs[id].order, logo('whatsapp') + `<span>${esc(t.price.b)}</span>`, 'btn whatsapp', ` data-ev="order-${id}"`) : go(id, 'btn quiet'))).join('')}</div>
   <p class="freebar">${esc(t.price.client)}</p>
   ${facts([t.price.key, t.price.old])}
 </div></section>`,
     download: `<section class="wide" id="download">
   <h2>${esc(t.dl.h)}</h2><p class="lead">${esc(t.dl.p)}</p>
   <ul class="files">${on('client', 'tech', 'server', 'mac').map((id) => row(id, id === 'mac' ? t.dl.mac : t.dl.win, id === 'client' ? t.dl.note : ['server', 'mac'].includes(id) && programs[id].state === 'available' && !programs[id].download ? t.dl.sn : '')).join('')}</ul>
-  <p>${out(links.telegram, esc(t.dl.tg), '')}</p>
+  <p>${out(links.telegram, logo('telegram') + `<span>${esc(t.dl.tg)}</span>`, 'btn telegram', ' data-ev="telegram"')}</p>
 </section>`,
     faq: `<section class="band" id="faq"><div class="wide faq"><h2>${esc(t.faq.h)}</h2><div>${t.faq.q.map(([q, a]) => `<details><summary><span>${esc(q)}</span>${icon('chevron')}</summary><p>${esc(a)}</p></details>`).join('')}</div></div></section>`,
     support: `<section class="wide help" id="support"><div><h2>${esc(t.help.h)}</h2><p class="lead">${esc(t.help.p)}</p></div>
-  <p class="act">${out(links.whatsapp, `<img src="${root}icons/whatsapp.svg" alt="" width="20" height="20"><span>${esc(t.help.wa)}</span>`, 'btn', ' data-ev="whatsapp"')}${out(links.telegram, `<img src="${root}icons/telegram.svg" alt="" width="20" height="20"><span>${esc(t.help.tg)}</span>`, 'btn quiet dark')}${out(rtl ? links.feedbackAr : links.feedback, `<span>${esc(t.help.exp)}</span>`, 'btn quiet')}</p></section>`,
+  <p class="act">${out(links.whatsapp, logo('whatsapp') + `<span>${esc(t.help.wa)}</span>`, 'btn whatsapp', ' data-ev="whatsapp"')}${out(links.telegram, logo('telegram') + `<span>${esc(t.help.tg)}</span>`, 'btn telegram', ' data-ev="telegram"')}${out(links.facebook, logo('facebook') + '<span>Facebook</span>', 'btn facebook', ' data-ev="facebook"')}${out(rtl ? links.feedbackAr : links.feedback, logo('whatsapp') + `<span>${esc(t.help.exp)}</span>`, 'btn whatsapp')}</p></section>`,
   };
 
   return `<!DOCTYPE html>
@@ -160,12 +165,18 @@ ${footer(t, {lang, root, index, data})}
 `;
 }
 
+/** The bird of the bell. It looks to the right; js/site.js flies it to the picture and turns it. */
+const bird = `<svg viewBox="0 0 64 56"><path class="wing far" d="M35 27C31 14 22 7 12 5c1 11 6 20 17 26z" fill="#4a1aa8"/><path d="M4 33l17-7 4 11-19 5 5-5z" fill="#4a1aa8"/><path d="M29 45v8m-3 1h7M37 45v8m-3 1h7" fill="none" stroke="#c46a00" stroke-width="2" stroke-linecap="round"/><path d="M17 32c2-10 11-13 19-14 2-7 7-10 12-10 7 0 11 5 11 11 0 14-10 27-25 27-10 0-18-5-17-14z" fill="#6126d6"/><path d="M27 40c8 2 19-3 23-14 3 11-5 20-16 20-3 0-7-3-7-6z" fill="#ffb020"/><path d="M58 15l6 4-7 3z" fill="#ff8a00"/><circle cx="50" cy="16" r="3.2" fill="#fff"/><circle cx="51" cy="16" r="1.7" fill="#1c1430"/><path class="wing" d="M39 30C36 15 26 7 15 4c0 13 5 24 18 31z" fill="#9a72f0"/><path class="shut" d="M20 30c6-6 14-7 21-4-3 9-10 13-20 12z" fill="#9a72f0"/></svg>`;
+
+/** The mark of WhatsApp, Telegram or Facebook, white on the colour behind it. */
+export const social = (name, root) => `<img class="social" src="${root}icons/${name}.svg" alt="" width="20" height="20">`;
+
 export function footer(t, {lang, root, index, data, inner = ''}) {
   const {links, sections} = data;
   const at = inner + '#', own = root + (lang === 'en' ? '' : lang + '/'), more = data.written?.[lang] || [];
   return `<footer><div class="wide"><div><a class="brand" href="${at}top"><img src="${root}img/logo.png" alt="" width="40" height="40" loading="lazy"><b dir="ltr">Fixxxo Share</b></a><p>${esc(t.foot.line)}</p></div>
 <nav aria-label="Fixxxo"><a href="${at}top">${esc(t.foot.home)}</a>${[['download', 4], ['price', 3], ['support', 5]].map(([id, i]) => sections.includes(id) ? `<a href="${at}${id}">${esc(t.nav[i])}</a>` : '').join('')}</nav>
-<nav aria-label="${esc(t.nav[5])}">${[[links.whatsapp, 'WhatsApp'], [links.telegram, 'Telegram'], [links.facebook, 'Facebook'], [links.reseller, t.foot.res]].map(([u, n]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a>`).join('')}</nav>
+<nav aria-label="${esc(t.nav[5])}">${[[links.whatsapp, 'WhatsApp', 'whatsapp'], [links.telegram, 'Telegram', 'telegram'], [links.facebook, 'Facebook', 'facebook'], [links.reseller, t.foot.res, 'whatsapp']].map(([u, n, k]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${social(k, root)}${esc(n)}</a>`).join('')}</nav>
 <nav aria-label="${esc(t.foot.lic)}"><a href="${root}static-ip/${index}">Fixxxo Static IP</a><a href="${root}${lang === 'en' ? '' : lang + '/'}licenses/${index}">${esc(t.foot.lic)}</a>${more.map(([path, name]) => `<a href="${own}${path}/${index}">${esc(name)}</a>`).join('')}</nav>
 <p class="small">© 2026 Fixxxo<br><span lang="en" dir="ltr">Apple, Mac and iPhone are trademarks of Apple Inc. Fixxxo is not affiliated with Apple.</span></p></div><a class="wa" href="${esc(links.whatsapp)}" target="_blank" rel="noopener" data-ev="whatsapp" aria-label="${esc(t.help.wa)}"><img src="${root}icons/whatsapp.svg" alt="" width="26" height="26"></a></footer>`;
 }

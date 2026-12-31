@@ -1,11 +1,11 @@
 // The pages that are written as texts: services, comparisons and the blog. content/pages/<id>.<language>.md
 import {site} from './config.mjs';
-import {esc, footer, icon} from './page.mjs';
+import {esc, footer, icon, social} from './page.mjs';
 
 // A price reads the same in both directions of writing.
 const sums = (html) => html.replace(/\$(\d+(?:\.\d+)?)|(\d+(?:\.\d+)?)\$/g, (_, a, b) => `<bdi dir="ltr">$${a || b}</bdi>`);
-const homes = ['download', 'server', 'mac', 'price', 'support', 'editions'], size = {tech: [1680, 1050], boxes: [1680, 1050], server: [1680, 1050], mac: [1680, 1050], take: [1200, 750], taken: [1200, 750]};
-export const shots = ['address', 'boxes', 'choose', 'mac', 'plug', 'server', 'service', 'take', 'taken', 'tech'];
+const homes = ['download', 'server', 'mac', 'price', 'support', 'editions', 'chat'], size = {chat: [1680, 1050], bell: [1680, 1050], tech: [1680, 1050], boxes: [1680, 1050], server: [1680, 1050], mac: [1680, 1050], take: [1200, 750], taken: [1200, 750]};
+export const shots = ['address', 'boxes', 'chat', 'bell', 'chat', 'choose', 'mac', 'plug', 'server', 'service', 'take', 'taken', 'tech'];
 
 /** The head lines "name: value" and the text after them. */
 export function split(file) {
@@ -114,7 +114,7 @@ ${html}
 ${faq.length ? `<h2 id="faq">${esc(w.faq)}</h2><div class="asked">${faq.map((f) => f[2]).join('')}</div>` : ''}
 ${p.sources.length ? `<div class="origin"><h2>${esc(w.sources)}</h2><p>${esc(w.checked.replace('{date}', day(p.updated, lang)))}</p><p>${p.sources.map(([n, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener nofollow"><bdi>${esc(n)}</bdi></a>`).join(' · ')}</p>${p.name ? `<p>${esc(w.marks.replace('{name}', p.name))}</p>` : ''}</div>` : ''}
 </article>
-<div class="side"><div class="buy"><b>${esc(w.card)}</b><p>${sums(esc(prices(w.from, data)))}</p><a class="btn" href="${home}#download">${icon('down')}<span>${esc(t.ui.now)}</span></a><a class="btn quiet" href="${esc(data.links.whatsapp)}" target="_blank" rel="noopener" data-ev="whatsapp">${esc(w.ask)}</a></div>
+<div class="side"><div class="buy"><b>${esc(w.card)}</b><p>${sums(esc(prices(w.from, data)))}</p><a class="btn" href="${home}#download">${icon('down')}<span>${esc(t.ui.now)}</span></a><a class="btn whatsapp" href="${esc(data.links.whatsapp)}" target="_blank" rel="noopener" data-ev="whatsapp">${social('whatsapp', root)}<span>${esc(w.ask)}</span></a></div>
 <nav aria-label="${esc(w.contents)}"><b>${esc(w.contents)}</b>${toc.map(([i, n]) => `<a href="#${i}">${esc(n)}</a>`).join('')}${faq.length ? `<a href="#faq">${esc(w.faq)}</a>` : ''}</nav></div></div>
 ${related.length ? `<section class="more"><h2>${esc(w.related)}</h2><ul class="cards">${related.map((r) => card(all[r], all[r].texts[lang], to, w, data, root, lang)).join('')}</ul></section>` : ''}`; }});
 }
@@ -133,7 +133,7 @@ ${beside.map((p) => tile(p, 'small-tile')).join('')}</div>
 <div class="page magazine"><section><div class="block"><h2>${esc(w.latest)}</h2>${used.length > 1 ? `<div class="filter" hidden><button type="button" data-kind="" aria-pressed="true">${esc(w.everything)}</button>${used.map((c) => `<button type="button" data-kind="${c}" aria-pressed="false">${esc(w.categories[c])}</button>`).join('')}</div>` : ''}</div>
 <ul class="posts">${list.map((p) => `<li data-of="${p.category}"><a href="${to(p.path)}">${picture(p, lang, root, '(max-width: 700px) 100vw, 320px')}<span><span class="kind">${kind(p)}</span><b>${name(p)}</b><span class="what">${esc(prices(p.texts[lang].desc, data))}</span>${date(p)}</span></a></li>`).join('')}</ul></section>
 <div class="side"><section><div class="block"><h2>${esc(w.compare)}</h2></div><ul class="brief">${versus.map((p) => `<li><a href="${to(p.path)}">${picture(p, lang, root, '140px')}<b>${name(p)}</b></a></li>`).join('')}</ul></section>
-<section><div class="block"><h2>${esc(w.follow)}</h2></div><div class="follow">${[['Telegram', 'telegram'], ['Facebook', 'facebook'], ['WhatsApp', 'whatsapp']].filter(([, k]) => data.links[k]).map(([n, k]) => `<a class="${k}" href="${esc(data.links[k])}" target="_blank" rel="noopener" data-ev="${k}">${n}</a>`).join('')}</div></section>
+<section><div class="block"><h2>${esc(w.follow)}</h2></div><div class="follow">${[['Telegram', 'telegram'], ['Facebook', 'facebook'], ['WhatsApp', 'whatsapp']].filter(([, k]) => data.links[k]).map(([n, k]) => `<a class="${k}" href="${esc(data.links[k])}" target="_blank" rel="noopener" data-ev="${k}">${social(k, root)}<span>${n}</span></a>`).join('')}</div></section>
 <div class="buy"><b>${esc(w.card)}</b><p>${sums(esc(prices(w.from, data)))}</p><a class="btn" href="${home}#download">${icon('down')}<span>${esc(t.ui.now)}</span></a></div></div></div>`;
 }
 

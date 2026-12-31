@@ -8,7 +8,7 @@
   },
   "links": {"whatsapp": "https://wa.me/201124825067", "telegram": "https://t.me/+ITNEx6EZ0lk1NDdk", "facebook": "https://www.facebook.com/fixxxo"},
   "sections": [
-    {"id": "editions", "shown": true}, {"id": "how", "shown": true}, {"id": "boxes", "shown": true}, {"id": "server", "shown": true}, {"id": "mac", "shown": true}, {"id": "privacy", "shown": true},
+    {"id": "editions", "shown": true}, {"id": "how", "shown": true}, {"id": "boxes", "shown": true}, {"id": "chat", "shown": true}, {"id": "server", "shown": true}, {"id": "mac", "shown": true}, {"id": "privacy", "shown": true},
     {"id": "compare", "shown": true}, {"id": "price", "shown": true}, {"id": "download", "shown": true}, {"id": "faq", "shown": true}, {"id": "support", "shown": true}
   ],
   "languages": [

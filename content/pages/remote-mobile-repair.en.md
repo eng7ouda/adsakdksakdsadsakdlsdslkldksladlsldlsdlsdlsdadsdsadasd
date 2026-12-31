@@ -18,6 +18,11 @@ With remote desktop you control the customer’s PC, so your tools and logins ha
 ## When the phone changes mode
 A phone leaves USB and returns as another device when it goes from ADB to Fastboot, Download or EDL. Fixxxo Share watches for that and connects it again, and shows the COM number when Windows gives it one.
 
+## Talk to the customer while you work
+From [version 7.0](#chat) the program has its own chat. Write, paste a screenshot, send a voice message, or ring the bell when nobody answers. And when a new customer waits for your approval, a bird sings until you respond.
+
+!chat The chat is open and the work goes on in the same window
+
 ## What you need
 - On your side: 64-bit Windows 10 (1903) or newer and a Technician or SERVER subscription, from {tech} a year
 - At the customer: 64-bit Windows 10 (1809) or newer, a good cable and the free Client

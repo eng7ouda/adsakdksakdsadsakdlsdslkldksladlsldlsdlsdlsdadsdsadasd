@@ -20,6 +20,8 @@ Fixxxo Share sends the USB connection of a box or dongle from your PC to a custo
 - Who may connect, one customer at a time or all of them removed
 - A link to the box software, shown beside the box at the customer
 - A history of who had each box, and when
+- A chat with the customer inside the program: text, pictures and voice, [from version 7.0](#chat)
+- A bell and a bird’s song when a customer waits for your approval, from version 7.0
 
 ## Sharing all day
 The Technician edition keeps your address for 60 minutes at a time and you extend it. If your boxes should be reachable day and night, [FIXXXO SHARE SERVER](#server) renews the address by itself and keeps Windows awake. The 30 minutes of a box are the same in both.
