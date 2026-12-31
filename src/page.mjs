@@ -1,4 +1,4 @@
-import {checked, languages, links, programs, site, sources} from './config.mjs';
+import {checked, site, sources} from './config.mjs';
 
 export const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'})[c]);
 const path = {
@@ -12,32 +12,89 @@ const box = '<svg class="thing" viewBox="0 0 96 72" aria-hidden="true"><path d="
 const plug = '<svg class="plug" viewBox="0 0 48 24" aria-hidden="true"><path d="M0 9h6v6H0z" fill="currentColor"/><rect x="6" y="2" width="24" height="20" rx="4" fill="currentColor"/><path d="M30 5h15v14H30z" fill="#e9e5f2"/><path d="M35 8h5v3h-5zM35 13h5v3h-5z" fill="#6d6580"/></svg>';
 
 /** One language of the page. `root` leads from the page to the site's own folder, `index` is added to links to folders in a preview from files. */
-export function page(t, {lang, root, index, css, js, here}) {
+export function page(t, {lang, root, index, css, js, here, data}) {
+  const {programs, links, languages, sections, notice, stats} = data, on = (...ids) => ids.filter((id) => programs[id].shown);
   const rtl = lang === 'ar', shots = rtl ? 'ar' : 'en', home = lang === 'en' ? site : site + lang + '/', dir = (l) => (l === 'en' ? root || './' : root + l + '/') + index;
   const cell = (v) => v === '+' ? `<span class="yes">${icon('check')}${esc(t.ui.yes)}</span>` : v === '-' ? `<span class="nope">${icon('dash')}${esc(t.ui.no)}</span>` : `<bdi>${esc(v)}</bdi>`;
   const table = (cls, head, rows, name) => `<table class="${cls}" aria-label="${esc(name)}"><thead><tr>${head.map((h) => `<th scope="col"><bdi>${esc(h)}</bdi></th>`).join('')}</tr></thead><tbody>${rows.map(([h, ...cells]) => `<tr><th scope="row">${esc(h)}</th>${cells.map((c, i) => `<td data-l="${esc(head[i + 1])}">${cell(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
   const size = {tech: [1680, 1050], boxes: [1680, 1050], server: [1680, 1050], mac: [1680, 1050], take: [1200, 750], taken: [1200, 750]};
   const shot = (name, alt, eager) => { const [w, h] = size[name] || [840, 1120]; return `<button class="shot" type="button" data-zoom aria-label="${esc(t.ui.zoom)}: ${esc(alt)}"><img src="${root}assets/shots/${name}-${shots}.webp" alt="${esc(alt)}" width="${w}" height="${h}"${eager ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async"></button>`; };
   const out = (href, text, cls, more = '') => `<a class="${cls}" href="${esc(href)}" target="_blank" rel="noopener"${more}>${text}</a>`;
-  const go = (id, cls = 'btn') => { const p = programs[id]; return out(p.download || p.order, (p.download ? icon('down') : '') + `<span>${esc(t[id].b)}</span>`, cls); };
+  const go = (id, cls = 'btn') => { const p = programs[id], text = p.download && ['server', 'mac'].includes(id) ? t.ui.now : t[id].b; return p.state === 'off' || !(p.download || p.order) ? `<span class="${cls} dead">${esc(t.ui.off)}</span>` : out(p.download || p.order, (p.download ? icon('down') : '') + `<span>${esc(text)}</span>`, cls, ` data-ev="${p.download ? 'download' : p.state === 'soon' ? 'notify' : 'order'}-${id}"`); };
+  const state = (id) => programs[id].state === 'soon' ? t.ui.soon : programs[id].state === 'off' ? t.ui.off : id === 'client' ? t.ui.free : t.ui.available;
+  // An offer stands beside the usual price, and js/site.js takes it away after its last day.
+  const sum = (id) => { const {price, offer} = programs[id]; return `<b dir="ltr" class="usual">$${price}</b>${offer ? `<b dir="ltr" class="offer" data-until="${esc(offer.until)}">$${offer.price}</b>` : ''}`; };
+  const picture = (id) => programs[id].picture ? `<button class="shot" type="button" data-zoom aria-label="${esc(t.ui.zoom)}: ${esc(programs[id].name)}"><img src="${root}${esc(programs[id].picture)}" alt="${esc(programs[id].name)}" width="1680" height="1050" loading="lazy" decoding="async"></button>` : shot(programs[id].shot, programs[id].name);
   const list = (items) => `<ul class="ticks">${items.map((x) => `<li>${icon('check')}<span>${esc(x)}</span></li>`).join('')}</ul>`;
   const facts = (items) => `<dl class="facts">${items.map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>`;
   const steps = (items, pictures) => `<ol class="steps">${items.map(([a, b], i) => `<li>${shot(pictures[i], a)}<div><h3>${esc(a)}</h3><p>${esc(b)}</p></div></li>`).join('')}</ol>`;
-  const edition = (id, tag = '') => `<article class="edition ${id}"><p class="fits">${esc(t[id].t)}</p><h3><bdi>${programs[id].name}</bdi></h3>${tag}<p>${esc(t[id].d)}</p>${list(t[id].f)}${go(id)}</article>`;
-  const soon = `<span class="tag">${esc(t.ui.soon)}</span>`;
-  const price = (id, text, note, button) => `<article class="${id}"><h3><bdi>${programs[id].name}</bdi></h3><p>${esc(text)}</p><p class="sum"><b dir="ltr">$${programs[id].price}</b> <span>${esc(t.ui.year)}</span></p>${note ? `<p class="small">${esc(note)}</p>` : ''}${button}</article>`;
+  const edition = (id) => `<article class="edition ${id}"><p class="fits">${esc(t[id].t)}</p><h3><bdi>${programs[id].name}</bdi></h3>${programs[id].state === 'available' ? '' : `<span class="tag">${esc(state(id))}</span>`}<p>${esc(t[id].d)}</p>${list(t[id].f)}${go(id)}</article>`;
+  const price = (id, text, note, button) => `<article class="${id}"><h3><bdi>${programs[id].name}</bdi></h3><p>${esc(text)}</p><p class="sum">${sum(id)} <span>${esc(t.ui.year)}</span></p>${note ? `<p class="small">${esc(note)}</p>` : ''}${button}</article>`;
   const row = (id, need, note) => { const p = programs[id], data = [p.version && `${esc(t.ui.version)} <bdi>${p.version}</bdi>`, p.size && `<bdi>${p.size}</bdi>`].filter(Boolean).join(' · ');
-    return `<li class="${id}">${shot(p.shot, p.name)}<div><h3><bdi>${p.name}</bdi></h3><p>${esc(need)}${id === 'mac' ? '' : ` · <bdi>${esc(t.ui.bit)}</bdi>`}</p>${note ? `<p class="small">${esc(note)}</p>` : ''}</div><p class="data"><b>${esc(id === 'mac' ? t.ui.soon : id === 'client' ? t.ui.free : t.ui.available)}</b>${data ? `<br>${data}` : ''}</p>${go(id)}</li>`; };
-  const nav = `<a href="#top">${esc(t.foot.home)}</a>` + t.nav.map((n, i) => `<a href="#${['editions', 'how', 'compare', 'price', 'download', 'support'][i]}">${esc(n)}</a>`).join('');
+    return `<li class="${id}">${picture(id)}<div><h3><bdi>${p.name}</bdi></h3><p>${esc(need)}${id === 'mac' ? '' : ` · <bdi>${esc(t.ui.bit)}</bdi>`}</p>${note ? `<p class="small">${esc(note)}</p>` : ''}</div><p class="data"><b>${esc(state(id))}</b>${data ? `<br>${data}` : ''}</p>${go(id)}</li>`; };
+  const nav = `<a href="#top">${esc(t.foot.home)}</a>` + t.nav.map((n, i) => { const id = ['editions', 'how', 'compare', 'price', 'download', 'support'][i]; return sections.includes(id) ? `<a href="#${id}">${esc(n)}</a>` : ''; }).join('');
+  const compared = on('tech', 'server', 'mac'), column = {tech: 1, server: 2, mac: 3};
+  const editions = [...t.ed.rows.map((r) => [r[0], ...compared.map((id) => r[column[id]])]), [t.ed.state, ...compared.map(state)], [t.ed.price, ...compared.map((id) => programs[id].state === 'soon' ? t.ed.launch.replace('{price}', '$' + programs[id].price) : '$' + programs[id].price)]];
   const langs = languages.map(([l, name]) => `<a href="${dir(l)}" lang="${l}" hreflang="${l}" data-lang="${l}"${l === lang ? ' aria-current="true"' : ''}>${name}</a>`).join('');
-  const data = {'@context': 'https://schema.org', '@graph': [
-    ...['client', 'tech', 'server'].map((id) => ({'@type': 'SoftwareApplication', name: programs[id].name, applicationCategory: 'UtilitiesApplication', operatingSystem: 'Windows 10, Windows 11', softwareVersion: programs[id].version, description: t[id].d, url: home, offers: {'@type': 'Offer', price: String(programs[id].price || 0), priceCurrency: 'USD'}})),
-    {'@type': 'FAQPage', inLanguage: lang, mainEntity: t.faq.q.map(([q, a]) => ({'@type': 'Question', name: q, acceptedAnswer: {'@type': 'Answer', text: a}}))}]};
+  const known = {'@context': 'https://schema.org', '@graph': [
+    ...on('client', 'tech', 'server').filter((id) => programs[id].state === 'available').map((id) => ({'@type': 'SoftwareApplication', name: programs[id].name, applicationCategory: 'UtilitiesApplication', operatingSystem: 'Windows 10, Windows 11', softwareVersion: programs[id].version, description: t[id].d, url: home, offers: {'@type': 'Offer', price: String(programs[id].price || 0), priceCurrency: 'USD'}})),
+    ...(sections.includes('faq') ? [{'@type': 'FAQPage', inLanguage: lang, mainEntity: t.faq.q.map(([q, a]) => ({'@type': 'Question', name: q, acceptedAnswer: {'@type': 'Answer', text: a}}))}] : [])]};
   // The start page follows the language that the visitor chose before. Nobody is sent away by the language of the browser: js/site.js offers it.
   const choose = lang === 'en' ? `<script>try{var s=localStorage.getItem('lang');if(${JSON.stringify(languages.slice(1).map(([l]) => l))}.indexOf(s)>=0)location.replace(s+'/${index}'+location.hash)}catch(e){}</script>` : '';
 
+  const parts = {
+    editions: `<section class="wide" id="editions">
+  <h2>${esc(t.choose.h)}</h2><p class="lead">${esc(t.choose.q)}</p>
+  <div class="who">${['cust', 'tech'].map((k) => `<button type="button" data-who="${k}" aria-pressed="${k === 'tech'}" aria-controls="for-${k}">${k === 'cust' ? phone : box}<span><b>${esc(t.choose[k][0])}</b>${esc(t.choose[k][1])}</span></button>`).join('')}</div>
+  <div id="for-cust" class="only">${on('client').map(edition).join('')}<div class="beside">${shot('choose', 'Fixxxo Share Client')}${shot('plug', 'Fixxxo Share Client')}</div></div>
+  <div id="for-tech"><div class="three">${on('tech', 'server', 'mac').map(edition).join('')}</div>
+  <h3 class="mid">${esc(t.ed.h)}</h3>${table('stack editions', [t.ed.col, ...compared.map((id) => ({tech: 'Technician', server: 'SERVER', mac: 'SERVER for Mac'})[id])], editions, t.ed.h)}</div>
+</section>`,
+    how: `<section class="band port" id="how"><div class="wide">
+  <h2>${esc(t.port.h)}</h2><p class="lead">${esc(t.port.p)}</p>
+  ${steps(t.port.steps, ['choose', 'address', 'plug'])}
+  <div class="show">${shot('tech', 'Fixxxo Share Technician')}${facts(t.port.f)}</div>
+  <p class="warn">${esc(t.port.warn)}</p>
+</div></section>`,
+    boxes: `<section class="box" id="boxes"><div class="wide">
+  <h2>${esc(t.box.h)}</h2><p class="lead">${esc(t.box.p)}</p>
+  ${steps(t.box.steps, ['boxes', 'take', 'taken'])}
+  ${facts(t.box.f)}
+  <p class="warn">${esc(t.box.warn)}</p>
+</div></section>`,
+    server: `<section class="night" id="server"><div class="wide">
+  <div><p class="gold"><bdi>FIXXXO SHARE SERVER</bdi></p><h2>${esc(t.srv.h)}</h2><p class="lead">${esc(t.srv.p)}</p>${facts(t.srv.f)}<p class="act">${go('server', 'btn goldbtn')}</p><p class="small">${esc(t.srv.note)}</p></div>
+  ${picture('server')}
+</div></section>`,
+    mac: `<section class="wide macs" id="mac">
+  ${picture('mac')}
+  <div><h2>${esc(t.macs.h)}</h2><p class="tag">${esc(t.macs.status)}</p><p class="lead">${esc(t.macs.p)}</p><p>${esc(t.macs.note)}</p><p class="act">${go('mac', 'btn quiet')}</p></div>
+</section>`,
+    privacy: `<section class="band" id="privacy"><div class="wide"><h2>${esc(t.safe.h)}</h2>${facts(t.safe.f)}</div></section>`,
+    compare: `<section class="wide" id="compare">
+  <h2>${esc(t.cmp.h)}</h2><p class="lead">${esc(t.cmp.p)}</p>
+  ${table('stack versus', [t.cmp.col, 'Fixxxo Share', 'USB Redirector', 'VirtualHere', t.cmp.vpn], t.cmp.rows, t.cmp.h)}
+  <p class="small">${esc(t.cmp.note)}<br>${esc(t.cmp.src)} ${sources.map(([n, u]) => out(u, `<bdi>${n}</bdi>`, '')).join(' · ')} <time datetime="${checked}" hidden></time></p>
+  <p class="lead end">${esc(t.cmp.end)}</p>
+</section>`,
+    price: `<section class="band" id="price"><div class="wide">
+  <h2>${esc(t.price.h)}</h2>
+  <div class="prices">${on('tech', 'server', 'mac').map((id) => price(id, t.price[id[0]], programs[id].state === 'soon' ? t.price.ms : '', programs[id].state === 'available' && programs[id].order ? out(programs[id].order, esc(t.price.b), id === 'server' ? 'btn goldbtn' : 'btn', ` data-ev="order-${id}"`) : go(id, 'btn quiet'))).join('')}</div>
+  <p class="freebar">${esc(t.price.client)}</p>
+  ${facts([t.price.key, t.price.old])}
+</div></section>`,
+    download: `<section class="wide" id="download">
+  <h2>${esc(t.dl.h)}</h2><p class="lead">${esc(t.dl.p)}</p>
+  <ul class="files">${on('client', 'tech', 'server', 'mac').map((id) => row(id, id === 'mac' ? t.dl.mac : t.dl.win, id === 'client' ? t.dl.note : id === 'server' && !programs.server.download ? t.dl.sn : '')).join('')}</ul>
+  <p>${out(links.telegram, esc(t.dl.tg), '')}</p>
+</section>`,
+    faq: `<section class="band" id="faq"><div class="wide faq"><h2>${esc(t.faq.h)}</h2><div>${t.faq.q.map(([q, a]) => `<details><summary><span>${esc(q)}</span>${icon('chevron')}</summary><p>${esc(a)}</p></details>`).join('')}</div></div></section>`,
+    support: `<section class="wide help" id="support"><div><h2>${esc(t.help.h)}</h2><p class="lead">${esc(t.help.p)}</p></div>
+  <p class="act">${out(links.whatsapp, `<img src="${root}icons/whatsapp.svg" alt="" width="20" height="20"><span>${esc(t.help.wa)}</span>`, 'btn', ' data-ev="whatsapp"')}${out(links.telegram, `<img src="${root}icons/telegram.svg" alt="" width="20" height="20"><span>${esc(t.help.tg)}</span>`, 'btn quiet dark')}${out(rtl ? links.feedbackAr : links.feedback, `<span>${esc(t.help.exp)}</span>`, 'btn quiet')}</p></section>`,
+  };
+
   return `<!DOCTYPE html>
-<html lang="${lang}" dir="${rtl ? 'rtl' : 'ltr'}">
+<html lang="${lang}" dir="${rtl ? 'rtl' : 'ltr'}"${stats ? ` data-stats="${esc(stats)}"` : ''}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -56,10 +113,11 @@ ${languages.map(([l]) => `<link rel="alternate" hreflang="${l}" href="${l === 'e
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="${root}fonts/${rtl ? 'cairo-arabic' : 'inter-latin'}.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${root}css/site.css?${css}">
-<script type="application/ld+json">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>
+<script type="application/ld+json">${JSON.stringify(known).replace(/</g, '\\u003c')}</script>
 </head>
 <body>
 <a class="skip" href="#main">${esc(t.ui.skip)}</a>
+${notice.shown ? `<p class="notice">${notice.link ? `<a href="${esc(notice.link)}">${esc(t.notice)}</a>` : esc(t.notice)}</p>` : ''}
 <header class="top" id="top"><div class="wide">
   <a class="brand" href="#top" aria-label="Fixxxo Share, ${esc(t.foot.home)}"><img src="${root}img/logo.png" alt="" width="36" height="36"><b dir="ltr">Fixxxo Share</b></a>
   <nav id="nav" aria-label="${esc(t.ui.menu)}">${nav}</nav>
@@ -82,66 +140,9 @@ ${languages.map(([l]) => `<link rel="alternate" hreflang="${l}" href="${l === 'e
   </div>
 </section>
 
-<section class="wide" id="editions">
-  <h2>${esc(t.choose.h)}</h2><p class="lead">${esc(t.choose.q)}</p>
-  <div class="who">${['cust', 'tech'].map((k) => `<button type="button" data-who="${k}" aria-pressed="${k === 'tech'}" aria-controls="for-${k}">${k === 'cust' ? phone : box}<span><b>${esc(t.choose[k][0])}</b>${esc(t.choose[k][1])}</span></button>`).join('')}</div>
-  <div id="for-cust" class="only">${edition('client')}<div class="beside">${shot('choose', 'Fixxxo Share Client')}${shot('plug', 'Fixxxo Share Client')}</div></div>
-  <div id="for-tech"><div class="three">${edition('tech')}${edition('server')}${edition('mac', soon)}</div>
-  <h3 class="mid">${esc(t.ed.h)}</h3>${table('stack editions', [t.ed.col, 'Technician', 'SERVER', 'SERVER for Mac'], t.ed.rows, t.ed.h)}</div>
-</section>
-
-<section class="band port" id="how"><div class="wide">
-  <h2>${esc(t.port.h)}</h2><p class="lead">${esc(t.port.p)}</p>
-  ${steps(t.port.steps, ['choose', 'address', 'plug'])}
-  <div class="show">${shot('tech', 'Fixxxo Share Technician')}${facts(t.port.f)}</div>
-  <p class="warn">${esc(t.port.warn)}</p>
-</div></section>
-
-<section class="box" id="boxes"><div class="wide">
-  <h2>${esc(t.box.h)}</h2><p class="lead">${esc(t.box.p)}</p>
-  ${steps(t.box.steps, ['boxes', 'take', 'taken'])}
-  ${facts(t.box.f)}
-  <p class="warn">${esc(t.box.warn)}</p>
-</div></section>
-
-<section class="night" id="server"><div class="wide">
-  <div><p class="gold"><bdi>FIXXXO SHARE SERVER</bdi></p><h2>${esc(t.srv.h)}</h2><p class="lead">${esc(t.srv.p)}</p>${facts(t.srv.f)}<p class="act">${go('server', 'btn goldbtn')}</p><p class="small">${esc(t.srv.note)}</p></div>
-  ${shot('server', 'FIXXXO SHARE SERVER')}
-</div></section>
-
-<section class="wide macs" id="mac">
-  ${shot('mac', 'FIXXXO SHARE SERVER for Mac')}
-  <div><h2>${esc(t.macs.h)}</h2><p class="tag">${esc(t.macs.status)}</p><p class="lead">${esc(t.macs.p)}</p><p>${esc(t.macs.note)}</p><p class="act">${go('mac', 'btn quiet')}</p></div>
-</section>
-
-<section class="band" id="privacy"><div class="wide"><h2>${esc(t.safe.h)}</h2>${facts(t.safe.f)}</div></section>
-
-<section class="wide" id="compare">
-  <h2>${esc(t.cmp.h)}</h2><p class="lead">${esc(t.cmp.p)}</p>
-  ${table('stack versus', [t.cmp.col, 'Fixxxo Share', 'USB Redirector', 'VirtualHere', t.cmp.vpn], t.cmp.rows, t.cmp.h)}
-  <p class="small">${esc(t.cmp.note)}<br>${esc(t.cmp.src)} ${sources.map(([n, u]) => out(u, `<bdi>${n}</bdi>`, '')).join(' · ')} <time datetime="${checked}" hidden></time></p>
-  <p class="lead end">${esc(t.cmp.end)}</p>
-</section>
-
-<section class="band" id="price"><div class="wide">
-  <h2>${esc(t.price.h)}</h2>
-  <div class="prices">${price('tech', t.price.t, '', out(programs.tech.order, esc(t.price.b), 'btn'))}${price('server', t.price.s, '', out(programs.server.order, esc(t.price.b), 'btn goldbtn'))}${price('mac', t.price.m, t.price.ms, out(programs.mac.order, esc(t.mac.b), 'btn quiet'))}</div>
-  <p class="freebar">${esc(t.price.client)}</p>
-  ${facts([t.price.key, t.price.old])}
-</div></section>
-
-<section class="wide" id="download">
-  <h2>${esc(t.dl.h)}</h2><p class="lead">${esc(t.dl.p)}</p>
-  <ul class="files">${row('client', t.dl.win, t.dl.note)}${row('tech', t.dl.win)}${row('server', t.dl.win, t.dl.sn)}${row('mac', t.dl.mac)}</ul>
-  <p>${out(links.telegram, esc(t.dl.tg), '')}</p>
-</section>
-
-<section class="band" id="faq"><div class="wide faq"><h2>${esc(t.faq.h)}</h2><div>${t.faq.q.map(([q, a]) => `<details><summary><span>${esc(q)}</span>${icon('chevron')}</summary><p>${esc(a)}</p></details>`).join('')}</div></div></section>
-
-<section class="wide help" id="support"><div><h2>${esc(t.help.h)}</h2><p class="lead">${esc(t.help.p)}</p></div>
-  <p class="act">${out(links.whatsapp, `<img src="${root}icons/whatsapp.svg" alt="" width="20" height="20"><span>${esc(t.help.wa)}</span>`, 'btn')}${out(links.telegram, `<img src="${root}icons/telegram.svg" alt="" width="20" height="20"><span>${esc(t.help.tg)}</span>`, 'btn quiet dark')}${out(rtl ? links.feedbackAr : links.feedback, `<span>${esc(t.help.exp)}</span>`, 'btn quiet')}</p></section>
+${sections.map((id) => parts[id]).join('\n\n')}
 </main>
-${footer(t, {lang, root, index})}
+${footer(t, {lang, root, index, data})}
 <div class="dock" id="dock" hidden><a class="btn" href="#download">${icon('down')}<span>${esc(t.ui.now)}</span></a></div>
 <aside id="offer" hidden>${here.map(([l, text]) => `<a href="${dir(l)}" lang="${l}" dir="${l === 'ar' ? 'rtl' : 'ltr'}" data-lang="${l}" hidden>${esc(text)}</a>`).join('')}<button type="button" aria-label="${esc(t.ui.close)}">${icon('close')}</button></aside>
 <dialog id="viewer" aria-label="${esc(t.ui.zoom)}"><button type="button" aria-label="${esc(t.ui.close)}">${icon('close')}</button><div><img alt=""></div></dialog>
@@ -151,17 +152,19 @@ ${footer(t, {lang, root, index})}
 `;
 }
 
-function footer(t, {lang, root, index, inner = ''}) {
+function footer(t, {lang, root, index, data, inner = ''}) {
+  const {links, sections} = data;
   const at = inner + '#';
   return `<footer><div class="wide"><div><a class="brand" href="${at}top"><img src="${root}img/logo.png" alt="" width="40" height="40" loading="lazy"><b dir="ltr">Fixxxo Share</b></a><p>${esc(t.foot.line)}</p></div>
-<nav aria-label="Fixxxo"><a href="${at}top">${esc(t.foot.home)}</a><a href="${at}download">${esc(t.nav[4])}</a><a href="${at}price">${esc(t.nav[3])}</a><a href="${at}support">${esc(t.nav[5])}</a></nav>
+<nav aria-label="Fixxxo"><a href="${at}top">${esc(t.foot.home)}</a>${[['download', 4], ['price', 3], ['support', 5]].map(([id, i]) => sections.includes(id) ? `<a href="${at}${id}">${esc(t.nav[i])}</a>` : '').join('')}</nav>
 <nav aria-label="${esc(t.nav[5])}">${[[links.whatsapp, 'WhatsApp'], [links.telegram, 'Telegram'], [links.facebook, 'Facebook'], [links.reseller, t.foot.res]].map(([u, n]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a>`).join('')}</nav>
 <nav aria-label="${esc(t.foot.lic)}"><a href="${root}static-ip/${index}">Fixxxo Static IP</a><a href="${inner ? '' : 'licenses/' + index}">${esc(t.foot.lic)}</a></nav>
 <p class="small">© 2026 Fixxxo</p></div></footer>`;
 }
 
 /** The open source page of one language, in <language>/licenses/. */
-export function licenses(t, {lang, root, index, css, bsd}) {
+export function licenses(t, {lang, root, index, css, bsd, data}) {
+  const {languages} = data;
   const rtl = lang === 'ar', self = site + (lang === 'en' ? '' : lang + '/') + 'licenses/', files = root + 'licenses/';
   const part = (name, text, license, links) => `<section><h2><bdi>${name}</bdi></h2><p>${esc(text)}</p><p>${esc(t.lic.by)}: <bdi>${license}</bdi></p><p class="act">${links.map(([u, n]) => `<a href="${esc(u)}">${esc(n)}</a>`).join('')}</p></section>`;
   return `<!DOCTYPE html>
@@ -186,7 +189,7 @@ ${part('usbip-win2 0.9.8.1', t.lic.usbip, 'BSD-2-Clause, © 2021-2026 Vadym Hryn
 ${part('frp 0.61.0', t.lic.frp, 'Apache-2.0, © The frp Authors', [['https://github.com/fatedier/frp/tree/v0.61.0', t.lic.src], [files + 'Apache-2.0.txt', t.lic.text]])}
 <p>${esc(t.lic.site)} <a href="${root}fonts/LICENSE">${esc(t.lic.text)}</a></p>
 </main>
-${footer(t, {lang, root, index, inner: '../' + index})}
+${footer(t, {lang, root, index, data, inner: '../' + index})}
 </body>
 </html>
 `;

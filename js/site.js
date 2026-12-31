@@ -28,5 +28,14 @@
   // The download button of the phone: after the first screen, and out of the way where the downloads are.
   const seen = new Map(), dock = $('dock');
   const watch = new IntersectionObserver((list) => { for (const e of list) seen.set(e.target, e.isIntersecting); dock.hidden = [...seen.values()].some(Boolean); });
-  for (const e of [document.querySelector('.hero .act'), $('editions'), $('download'), $('support'), document.querySelector('footer')]) watch.observe(e);
+  for (const e of [document.querySelector('.hero .act'), $('editions'), $('download'), $('support'), document.querySelector('footer')]) if (e) watch.observe(e);
+
+  // An offer ends with its last day, on the visitor's own calendar.
+  const now = new Date(), today = [now.getFullYear(), now.getMonth() + 1, now.getDate()].map((n) => String(n).padStart(2, '0')).join('-');
+  for (const o of all('[data-until]')) if (o.dataset.until < today) o.remove();
+
+  // Counts for the owner: which page and which button, never who. Off where the browser asks for privacy.
+  const stats = document.documentElement.dataset.stats, count = (event) => { if (stats && !navigator.globalPrivacyControl && navigator.doNotTrack !== '1') navigator.sendBeacon(stats, JSON.stringify({event, page: location.pathname, lang: own})); };
+  count('visit');
+  document.addEventListener('click', (e) => { const a = e.target.closest('[data-ev]'); if (a) count(a.dataset.ev); });
 }
