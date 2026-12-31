@@ -5,6 +5,7 @@ const path = {
   arrow: 'M5 12h14m-6-6 6 6-6 6', down: 'M12 4v11m-5-5 5 5 5-5M5 20h14', globe: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M3 12h18M12 3c3 3 3.5 6 3.5 9s-.5 6-3.5 9c-3-3-3.5-6-3.5-9S9 6 12 3',
   menu: 'M4 7h16M4 12h16M4 17h16', close: 'M6 6l12 12M18 6 6 18', check: 'M5 12.5l4.5 4.5L19 7.5', dash: 'M7 12h10', chevron: 'M6 9l6 6 6-6',
 };
+const apple = '<svg class="apple" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg>';
 const icon = (name, cls = '') => `<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidden="true"><path d="${path[name]}"/></svg>`;
 // The three things of the trade, drawn once.
 const phone = '<svg class="thing" viewBox="0 0 64 96" aria-hidden="true"><rect x="9" y="3" width="46" height="82" rx="9" fill="#2b2140"/><rect x="13" y="8" width="38" height="72" rx="5" fill="#a98bf0"/><path d="M13 58 51 22v53a5 5 0 0 1-5 5H18a5 5 0 0 1-5-5z" fill="#8a63e8"/><rect x="26" y="11" width="12" height="3" rx="1.5" fill="#2b2140"/><path d="M27 85h10v8H27z" fill="#d6d1e0"/></svg>';
@@ -21,6 +22,8 @@ export function page(t, {lang, root, index, css, js, here, data}) {
   const shot = (name, alt, eager) => { const [w, h] = size[name] || [840, 1120]; return `<button class="shot" type="button" data-zoom aria-label="${esc(t.ui.zoom)}: ${esc(alt)}"><img src="${root}assets/shots/${name}-${shots}.webp" alt="${esc(alt)}" width="${w}" height="${h}"${eager ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async"></button>`; };
   const out = (href, text, cls, more = '') => `<a class="${cls}" href="${esc(href)}" target="_blank" rel="noopener"${more}>${text}</a>`;
   const go = (id, cls = 'btn') => { const p = programs[id], text = p.download && ['server', 'mac'].includes(id) ? t.ui.now : t[id].b; return p.state === 'off' || !(p.download || p.order) ? `<span class="${cls} dead">${esc(t.ui.off)}</span>` : out(p.download || p.order, (p.download ? icon('down') : '') + `<span>${esc(text)}</span>`, cls, ` data-ev="${p.download ? 'download' : p.state === 'soon' ? 'notify' : 'order'}-${id}"`); };
+  // Where an edition is presented: the subscription first, the download beside it.
+  const both = (id, gold = '') => { const p = programs[id]; return p.state === 'available' && p.order && p.download ? out(p.order, `<span>${esc(id === 'server' ? t.server.b : t.price.b)}</span>`, 'btn' + gold, ` data-ev="order-${id}"`) + go(id, 'btn quiet') : go(id, 'btn' + gold); };
   const state = (id) => programs[id].state === 'soon' ? t.ui.soon : programs[id].state === 'off' ? t.ui.off : id === 'client' ? t.ui.free : t.ui.available;
   // An offer stands beside the usual price, and js/site.js takes it away after its last day.
   const sum = (id) => { const {price, offer} = programs[id]; return `<b dir="ltr" class="usual">$${price}</b>${offer ? `<b dir="ltr" class="offer" data-until="${esc(offer.until)}">$${offer.price}</b>` : ''}`; };
@@ -28,8 +31,8 @@ export function page(t, {lang, root, index, css, js, here, data}) {
   const list = (items) => `<ul class="ticks">${items.map((x) => `<li>${icon('check')}<span>${esc(x)}</span></li>`).join('')}</ul>`;
   const facts = (items) => `<dl class="facts">${items.map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>`;
   const steps = (items, pictures) => `<ol class="steps">${items.map(([a, b], i) => `<li>${shot(pictures[i], a)}<div><h3>${esc(a)}</h3><p>${esc(b)}</p></div></li>`).join('')}</ol>`;
-  const edition = (id) => `<article class="edition ${id}"><p class="fits">${esc(t[id].t)}</p><h3><bdi>${programs[id].name}</bdi></h3>${programs[id].state === 'available' ? '' : `<span class="tag">${esc(state(id))}</span>`}<p>${esc(t[id].d)}</p>${list(t[id].f)}${go(id)}</article>`;
-  const price = (id, text, note, button) => `<article class="${id}"><h3><bdi>${programs[id].name}</bdi></h3><p>${esc(text)}</p><p class="sum">${sum(id)} <span>${esc(t.ui.year)}</span></p>${note ? `<p class="small">${esc(note)}</p>` : ''}${button}</article>`;
+  const edition = (id) => `<article class="edition ${id}"><p class="fits">${esc(t[id].t)}</p><h3>${id === 'mac' ? apple : ''}<bdi>${programs[id].name}</bdi></h3>${programs[id].state === 'available' ? '' : `<span class="tag">${esc(state(id))}</span>`}<p>${esc(t[id].d)}</p>${list(t[id].f)}${id === 'server' && programs.server.order && programs.server.state === 'available' ? out(programs.server.order, `<span>${esc(t.server.b)}</span>`, 'btn', ' data-ev="order-server"') : id === 'mac' && programs.mac.order && programs.mac.state === 'available' ? out(programs.mac.order, `<span>${esc(t.mac.b)}</span>`, 'btn', ' data-ev="order-mac"') : go(id)}</article>`;
+  const price = (id, text, note, button) => `<article class="${id}"><h3>${id === 'mac' ? apple : ''}<bdi>${programs[id].name}</bdi></h3><p>${esc(text)}</p><p class="sum">${sum(id)} <span>${esc(t.ui.year)}</span></p>${note ? `<p class="small">${esc(note)}</p>` : ''}${button}</article>`;
   const row = (id, need, note) => { const p = programs[id], data = [p.version && `${esc(t.ui.version)} <bdi>${p.version}</bdi>`, p.size && `<bdi>${p.size}</bdi>`].filter(Boolean).join(' · ');
     return `<li class="${id}">${picture(id)}<div><h3><bdi>${p.name}</bdi></h3><p>${esc(need)}${id === 'mac' ? '' : ` · <bdi>${esc(t.ui.bit)}</bdi>`}</p>${note ? `<p class="small">${esc(note)}</p>` : ''}</div><p class="data"><b>${esc(state(id))}</b>${data ? `<br>${data}` : ''}</p>${go(id)}</li>`; };
   const nav = `<a href="#top">${esc(t.foot.home)}</a>` + t.nav.map((n, i) => { const id = ['editions', 'how', 'compare', 'price', 'download', 'support'][i]; return sections.includes(id) ? `<a href="#${id}">${esc(n)}</a>` : ''; }).join('');
@@ -48,12 +51,13 @@ export function page(t, {lang, root, index, css, js, here, data}) {
   <div class="who">${['cust', 'tech'].map((k) => `<button type="button" data-who="${k}" aria-pressed="${k === 'tech'}" aria-controls="for-${k}">${k === 'cust' ? phone : box}<span><b>${esc(t.choose[k][0])}</b>${esc(t.choose[k][1])}</span></button>`).join('')}</div>
   <div id="for-cust" class="only">${on('client').map(edition).join('')}<div class="beside">${shot('choose', 'Fixxxo Share Client')}${shot('plug', 'Fixxxo Share Client')}</div></div>
   <div id="for-tech"><div class="three">${on('tech', 'server', 'mac').map(edition).join('')}</div>
-  <h3 class="mid">${esc(t.ed.h)}</h3>${table('stack editions', [t.ed.col, ...compared.map((id) => ({tech: 'Technician', server: 'SERVER', mac: 'SERVER for Mac'})[id])], editions, t.ed.h)}</div>
+  <h3 class="mid">${esc(t.ed.h)}</h3>${table('stack editions', [t.ed.col, ...compared.map((id) => ({tech: 'Technician', server: 'SERVER', mac: 'Mac'})[id])], editions, t.ed.h)}</div>
 </section>`,
     how: `<section class="band port" id="how"><div class="wide">
   <h2>${esc(t.port.h)}</h2><p class="lead">${esc(t.port.p)}</p>
   ${steps(t.port.steps, ['choose', 'address', 'plug'])}
   <div class="show">${shot('tech', 'Fixxxo Share Technician')}${facts(t.port.f)}</div>
+  <div class="next"><span class="tag">${esc(t.ui.soon)}</span><h3>${esc(t.chat[0])}</h3><p>${esc(t.chat[1])}</p></div>
   <p class="warn">${esc(t.port.warn)}</p>
 </div></section>`,
     boxes: `<section class="box" id="boxes"><div class="wide">
@@ -63,12 +67,12 @@ export function page(t, {lang, root, index, css, js, here, data}) {
   <p class="warn">${esc(t.box.warn)}</p>
 </div></section>`,
     server: `<section class="night" id="server"><div class="wide">
-  <div><p class="gold"><bdi>FIXXXO SHARE SERVER</bdi></p><h2>${esc(t.srv.h)}</h2><p class="lead">${esc(t.srv.p)}</p>${facts(t.srv.f)}<p class="act">${go('server', 'btn goldbtn')}</p><p class="small">${esc(t.srv.note)}</p></div>
+  <div><p class="gold"><bdi>FIXXXO SHARE SERVER</bdi></p><h2>${esc(t.srv.h)}</h2><p class="lead">${esc(t.srv.p)}</p>${facts(t.srv.f)}<p class="act">${both('server', ' goldbtn')}</p><p class="small">${esc(t.srv.note)}</p></div>
   ${picture('server')}
 </div></section>`,
     mac: `<section class="macs" id="mac"><div class="wide">
   ${picture('mac')}
-  <div><p class="name"><bdi>FIXXXO SHARE SERVER for Mac</bdi></p><h2>${esc(t.macs.h)}</h2><p class="tag">${esc(t.macs.status)}</p><p class="lead">${esc(t.macs.p)}</p><p>${esc(t.macs.note)}</p><p class="act">${go('mac')}</p></div>
+  <div><p class="name">${apple}<bdi>${esc(programs.mac.name)}</bdi></p><h2>${esc(t.macs.h)}</h2><p class="tag">${esc(t.macs.status)}</p><p class="lead">${esc(t.macs.p)}</p><p>${esc(t.macs.note)}</p><p class="act">${both('mac')}</p></div>
 </div></section>`,
     privacy: `<section class="band" id="privacy"><div class="wide"><h2>${esc(t.safe.h)}</h2>${facts(t.safe.f)}</div></section>`,
     compare: `<section class="wide" id="compare">
@@ -126,7 +130,7 @@ ${notice.shown ? `<p class="notice">${notice.link ? `<a href="${esc(notice.link)
   <button id="menu" type="button" aria-expanded="false" aria-controls="nav" aria-label="${esc(t.ui.menu)}">${icon('menu')}</button>
 </div></header>
 <main id="main">
-<section class="hero">
+<section class="hero"><div class="wide">
   <div class="say">
     <h1>${t.hero.h.map(esc).join('<br>')}</h1>
     <p class="lead">${esc(t.hero.p)}</p><p>${esc(t.hero.p2)}</p>
@@ -138,7 +142,7 @@ ${notice.shown ? `<p class="notice">${notice.link ? `<a href="${esc(notice.link)
     <ul class="lanes"><li class="lane">${phone}<span class="wire"><b>${esc(t.hero.port)}</b><i></i></span>${plug}</li><li class="lane back">${plug}<span class="wire"><b>${esc(t.hero.box)}</b><i></i></span>${box}</li></ul>
     <p class="sample">${esc(t.hero.sample)}</p>
   </div>
-</section>
+</div></section>
 
 ${sections.map((id) => parts[id]).join('\n\n')}
 </main>
@@ -159,7 +163,7 @@ function footer(t, {lang, root, index, data, inner = ''}) {
 <nav aria-label="Fixxxo"><a href="${at}top">${esc(t.foot.home)}</a>${[['download', 4], ['price', 3], ['support', 5]].map(([id, i]) => sections.includes(id) ? `<a href="${at}${id}">${esc(t.nav[i])}</a>` : '').join('')}</nav>
 <nav aria-label="${esc(t.nav[5])}">${[[links.whatsapp, 'WhatsApp'], [links.telegram, 'Telegram'], [links.facebook, 'Facebook'], [links.reseller, t.foot.res]].map(([u, n]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a>`).join('')}</nav>
 <nav aria-label="${esc(t.foot.lic)}"><a href="${root}static-ip/${index}">Fixxxo Static IP</a><a href="${inner ? '' : 'licenses/' + index}">${esc(t.foot.lic)}</a></nav>
-<p class="small">© 2026 Fixxxo</p></div></footer>`;
+<p class="small">© 2026 Fixxxo<br><span lang="en" dir="ltr">Apple, Mac and iPhone are trademarks of Apple Inc. Fixxxo is not affiliated with Apple.</span></p></div></footer>`;
 }
 
 /** The open source page of one language, in <language>/licenses/. */
