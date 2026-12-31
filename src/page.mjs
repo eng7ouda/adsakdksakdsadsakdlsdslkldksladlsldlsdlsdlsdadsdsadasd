@@ -5,7 +5,7 @@ const path = {
   arrow: 'M5 12h14m-6-6 6 6-6 6', down: 'M12 4v11m-5-5 5 5 5-5M5 20h14', globe: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M3 12h18M12 3c3 3 3.5 6 3.5 9s-.5 6-3.5 9c-3-3-3.5-6-3.5-9S9 6 12 3',
   menu: 'M4 7h16M4 12h16M4 17h16', close: 'M6 6l12 12M18 6 6 18', check: 'M5 12.5l4.5 4.5L19 7.5', dash: 'M7 12h10', chevron: 'M6 9l6 6 6-6',
 };
-const icon = (name, cls = '') => `<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidden="true"><path d="${path[name]}"/></svg>`;
+export const icon = (name, cls = '') => `<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidden="true"><path d="${path[name]}"/></svg>`;
 // The three things of the trade, drawn once.
 const phone = '<svg class="thing" viewBox="0 0 64 96" aria-hidden="true"><rect x="9" y="3" width="46" height="82" rx="9" fill="#2b2140"/><rect x="13" y="8" width="38" height="72" rx="5" fill="#a98bf0"/><path d="M13 58 51 22v53a5 5 0 0 1-5 5H18a5 5 0 0 1-5-5z" fill="#8a63e8"/><rect x="26" y="11" width="12" height="3" rx="1.5" fill="#2b2140"/><path d="M27 85h10v8H27z" fill="#d6d1e0"/></svg>';
 const box = '<svg class="thing" viewBox="0 0 96 72" aria-hidden="true"><path d="M8 14h80a6 6 0 0 1 6 6v36a6 6 0 0 1-6 6H8a6 6 0 0 1-6-6V20a6 6 0 0 1 6-6" fill="#0b7a4b"/><path d="M2 44h92v12a6 6 0 0 1-6 6H8a6 6 0 0 1-6-6z" fill="#08603b"/><rect x="12" y="24" width="34" height="12" rx="3" fill="#d9f3e6"/><circle cx="60" cy="30" r="4" fill="#ffd95a"/><circle cx="73" cy="30" r="4" fill="#7fe3b3"/><path d="M12 48h16v8H12zM34 48h16v8H34z" fill="#042f1d"/><path d="M12 62h10v5H12zM74 62h10v5H74z" fill="#2b2140"/></svg>';
@@ -75,7 +75,7 @@ export function page(t, {lang, root, index, css, js, here, data}) {
   <h2>${esc(t.cmp.h)}</h2><p class="lead">${esc(t.cmp.p)}</p>
   ${table('stack versus', [t.cmp.col, 'Fixxxo Share', 'USB Redirector', 'VirtualHere', t.cmp.vpn], t.cmp.rows, t.cmp.h)}
   <p class="small">${esc(t.cmp.note)}<br>${esc(t.cmp.src)} ${sources.map(([n, u]) => out(u, `<bdi>${n}</bdi>`, '')).join(' · ')} <time datetime="${checked}" hidden></time></p>
-  <p class="lead end">${esc(t.cmp.end)}</p>
+  <p class="lead end">${esc(t.cmp.end)}</p>${data.written?.[lang] ? `<p class="act">${data.written[lang].filter(([p]) => p.startsWith('compare/')).map(([p, n]) => `<a class="btn quiet" href="${root}${lang === 'en' ? '' : lang + '/'}${p}/${index}"><bdi>${esc(n)}</bdi></a>`).join('')}</p>` : ''}
 </section>`,
     price: `<section class="band" id="price"><div class="wide">
   <h2>${esc(t.price.h)}</h2>
@@ -152,13 +152,13 @@ ${footer(t, {lang, root, index, data})}
 `;
 }
 
-function footer(t, {lang, root, index, data, inner = ''}) {
+export function footer(t, {lang, root, index, data, inner = ''}) {
   const {links, sections} = data;
-  const at = inner + '#';
+  const at = inner + '#', own = root + (lang === 'en' ? '' : lang + '/'), more = data.written?.[lang] || [];
   return `<footer><div class="wide"><div><a class="brand" href="${at}top"><img src="${root}img/logo.png" alt="" width="40" height="40" loading="lazy"><b dir="ltr">Fixxxo Share</b></a><p>${esc(t.foot.line)}</p></div>
 <nav aria-label="Fixxxo"><a href="${at}top">${esc(t.foot.home)}</a>${[['download', 4], ['price', 3], ['support', 5]].map(([id, i]) => sections.includes(id) ? `<a href="${at}${id}">${esc(t.nav[i])}</a>` : '').join('')}</nav>
 <nav aria-label="${esc(t.nav[5])}">${[[links.whatsapp, 'WhatsApp'], [links.telegram, 'Telegram'], [links.facebook, 'Facebook'], [links.reseller, t.foot.res]].map(([u, n]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a>`).join('')}</nav>
-<nav aria-label="${esc(t.foot.lic)}"><a href="${root}static-ip/${index}">Fixxxo Static IP</a><a href="${inner ? '' : 'licenses/' + index}">${esc(t.foot.lic)}</a></nav>
+<nav aria-label="${esc(t.foot.lic)}"><a href="${root}static-ip/${index}">Fixxxo Static IP</a><a href="${root}${lang === 'en' ? '' : lang + '/'}licenses/${index}">${esc(t.foot.lic)}</a>${more.map(([path, name]) => `<a href="${own}${path}/${index}">${esc(name)}</a>`).join('')}</nav>
 <p class="small">© 2026 Fixxxo</p></div></footer>`;
 }
 

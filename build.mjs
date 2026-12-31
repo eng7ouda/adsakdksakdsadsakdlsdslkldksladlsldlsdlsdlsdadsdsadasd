@@ -2,10 +2,11 @@
 //   node build.mjs            the site itself, in this folder, as GitHub Pages serves it
 //   node build.mjs <folder>   a copy for a look at it, with links that also work without a server
 import {createHash} from 'node:crypto';
-import {cpSync, mkdirSync, readFileSync, writeFileSync} from 'node:fs';
+import {cpSync, existsSync, mkdirSync, readFileSync, writeFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {fill, ready, site} from './src/config.mjs';
 import {licenses, page} from './src/page.mjs';
+import {article, hub, split} from './src/article.mjs';
 
 const base = import.meta.dirname, to = process.argv[2] || base, index = process.argv[2] ? 'index.html' : '';
 const read = (f) => readFileSync(join(base, f), 'utf8'), put = (f, s) => { mkdirSync(join(to, f, '..'), {recursive: true}); writeFileSync(join(to, f), s); };
@@ -16,18 +17,33 @@ for (const [lang] of languages) {
   let own = {}; try { own = JSON.parse(read(`i18n/${lang}.json`)); } catch (e) { if (e.code !== 'ENOENT') throw new Error(lang + ': ' + e.message); }
   texts[lang] = fill(english, own, missing, lang);
 }
+// The written pages: only in the languages that have a text of their own, never half translated.
+const words = JSON.parse(read('content/pages/words.json')), all = {};
+for (const [id, p] of Object.entries(JSON.parse(read('content/pages/pages.json')))) if (p.shown) {
+  const own = {}; for (const [lang] of languages) if (words[lang] && existsSync(join(base, `content/pages/${id}.${lang}.md`))) try { own[lang] = split(read(`content/pages/${id}.${lang}.md`)); } catch (e) { throw new Error(`${id}.${lang}: ${e.message}`); }
+  if (Object.keys(own).length) all[id] = {...p, texts: own};
+}
+const written = languages.map(([l]) => l).filter((l) => words[l]), hubs = ['compare', 'blog'];
+data.offer = Object.fromEntries(languages.map(([l]) => [l, texts[l].ui.here]));
+data.written = Object.fromEntries(written.map((l) => [l, [['compare', words[l].compare], ['blog', words[l].blog], ...Object.values(all).filter((p) => p.texts[l] && p.kind !== 'blog').map((p) => [p.path, p.name || p.texts[l].short || p.texts[l].h1])]]));
 const here = languages.map(([l]) => [l, texts[l].ui.here]);
 for (const [lang] of languages) {
   const t = texts[lang], folder = lang === 'en' ? '' : lang + '/', root = lang === 'en' ? '' : '../';
   put(folder + 'index.html', page(t, {lang, root, index, css, js, here, data}));
   put(folder + 'licenses/index.html', licenses(t, {lang, root: root + '../', index, css, bsd: read('licenses/BSD-2-Clause.txt'), data}));
 }
+for (const lang of written) {
+  const o = {lang, all, css, js, index, data}, folder = lang === 'en' ? '' : lang + '/';
+  for (const kind of hubs) put(`${folder}${kind}/index.html`, hub(texts[lang], words[lang], kind, o));
+  for (const [id, p] of Object.entries(all)) if (p.texts[lang]) put(`${folder}${p.path}/index.html`, article(texts[lang], words[lang], id, o));
+}
 // A language that is switched off keeps its address and leads to the English page.
 const away = (to) => `<!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="robots" content="noindex"><title>Fixxxo Share</title><meta http-equiv="refresh" content="0;url=${to}"><a href="${to}">Fixxxo Share</a></html>\n`;
 for (const {id} of content.languages.filter((l) => !l.shown)) { put(id + '/index.html', away('../' + index)); put(id + '/licenses/index.html', away('../../licenses/' + index)); }
 if (content.admin) put('admin/index.html', away(content.admin));
 const urls = ['', 'licenses/'].map((p) => languages.map(([l]) => `<url><loc>${site}${l === 'en' ? '' : l + '/'}${p}</loc>${languages.map(([a]) => `<xhtml:link rel="alternate" hreflang="${a}" href="${site}${a === 'en' ? '' : a + '/'}${p}"/>`).join('')}</url>`).join('\n')).join('\n');
-put('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls}\n<url><loc>${site}static-ip/</loc></url>\n</urlset>\n`);
+const list = [...hubs.map((path) => ({path, langs: written})), ...Object.values(all).map((p) => ({path: p.path, langs: Object.keys(p.texts), updated: p.updated}))].map(({path, langs, updated}) => { const at = (l) => `${site}${l === 'en' ? '' : l + '/'}${path}/`; return langs.map((l) => `<url><loc>${at(l)}</loc>${updated ? `<lastmod>${updated}</lastmod>` : ''}${langs.map((a) => `<xhtml:link rel="alternate" hreflang="${a}" href="${at(a)}"/>`).join('')}</url>`).join('\n'); }).join('\n');
+put('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls}\n${list}\n<url><loc>${site}static-ip/</loc></url>\n</urlset>\n`);
 put('robots.txt', `User-agent: *\nAllow: /\nSitemap: ${site}sitemap.xml\n`);
 if (index) for (const f of ['css', 'js', 'img', 'icons', 'fonts', 'assets', 'static-ip', 'licenses']) cpSync(join(base, f), join(to, f), {recursive: true, filter: (p) => !p.endsWith('licenses/index.html')});
 console.log(`${languages.length} languages` + (missing.length ? `, in English because the translation is missing: ${missing.join(' ')}` : ', all complete'));

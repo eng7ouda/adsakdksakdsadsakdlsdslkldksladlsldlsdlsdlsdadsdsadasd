@@ -1,6 +1,7 @@
 // Opens the built site in Chromium and tries it: node tools/check.cjs
 const {chromium} = require('playwright'), assert = require('node:assert/strict');
 const serve = require('./serve.cjs');
+const fs = require('node:fs'), path = require('node:path'), base = path.join(__dirname, '..');
 const langs = ['en', 'ar', 'zh', 'es', 'hi', 'fr', 'pt', 'ru', 'id', 'bn'];
 (async () => {
   const {url, close} = await serve(), browser = await chromium.launch(), problems = [], outside = new Set();
@@ -24,24 +25,28 @@ const langs = ['en', 'ar', 'zh', 'es', 'hi', 'fr', 'pt', 'ru', 'id', 'bn'];
   await page.setViewportSize({width: 390, height: 800}); await page.evaluate(() => scrollTo(0, 0)); await page.click('#menu'); await page.click('#nav a[href="#faq"], #nav a[href="#price"]'); assert.ok(!await page.isVisible('#nav')); await page.context().close();
   page = await open('en', 1280, {javaScriptEnabled: false}); await page.goto(url); assert.ok(await page.isVisible('#for-tech') && await page.isVisible('#for-cust'), 'without JavaScript'); await page.context().close();
 
+  // Services, comparisons and the blog: all that the map of the site names, in the two languages that have them.
+  const both = ['', 'licenses/'], map = [...fs.readFileSync(path.join(base, 'sitemap.xml'), 'utf8').matchAll(/<loc>https:\/\/ip\.fixxxo\.com\/([^<]*)<\/loc>/g)].map((m) => m[1]).filter((p) => !/(^|\/)licenses\/$|^static-ip|^([a-z]{2}\/)?$/.test(p));
+  const written = (lang) => map.filter((p) => lang === 'en' ? !p.startsWith('ar/') : p.startsWith(lang + '/')).map((p) => lang === 'en' ? p : p.slice(3)); assert.equal(written('en').length, written('ar').length);
+
   // Every page at every width: nothing beside the screen, nothing cut, one main heading, all links lead somewhere.
   await Promise.all(langs.map(async (lang) => {
     const page = await open(lang, 1280, {reducedMotion: 'reduce'}), home = url + (lang === 'en' ? '' : lang + '/');
-    for (const path of ['', 'licenses/']) for (const width of [320, 390, 768, 1010, 1280, 1920]) {
-      await page.setViewportSize({width, height: 800}); await page.goto(home + path);
+    for (const place of [...both, ...written(lang)]) for (const width of [320, 390, 768, 1010, 1280, 1920]) {
+      await page.setViewportSize({width, height: 800}); await page.goto(home + place);
       const bad = await page.evaluate(() => { const W = innerWidth, menu = document.querySelector('.lang'), found = []; if (menu) menu.open = true;
         for (const e of document.querySelectorAll('body *')) { const r = e.getBoundingClientRect(), skip = e.closest('.stage,.night,.skip,thead,pre'); if (r.width && !skip && (r.right > W + 1 || r.left < -1)) found.push('beside ' + e.outerHTML.slice(0, 80)); if (r.width && !skip && e.matches('a,button,summary,th,td,h1,h2,h3,p,dt,dd') && e.scrollWidth > e.clientWidth + 1 && e.clientWidth && getComputedStyle(e).display !== 'inline') found.push('cut ' + e.outerHTML.slice(0, 80)); }
         if (menu) menu.open = false;
         if (document.documentElement.scrollWidth > W) found.push('scrolls sideways'); if (document.querySelectorAll('h1').length !== 1) found.push('headings');
         if (W < 700) for (const e of document.querySelectorAll('.btn,#menu,.who button,summary,.top nav a')) { const h = e.getBoundingClientRect().height; if (h && h < 44) found.push('small ' + e.outerHTML.slice(0, 80)); }
         return found; });
-      for (const b of bad) problems.push(`${lang}/${path} ${width}: ${b}`);
+      for (const b of bad) problems.push(`${lang}/${place} ${width}: ${b}`);
     }
-    for (const path of ['', 'licenses/']) { await page.goto(home + path);
-      assert.equal(await page.getAttribute('html', 'dir'), lang === 'ar' ? 'rtl' : 'ltr'); assert.equal(await page.locator('link[hreflang]').count(), path ? 10 : 11);
+    for (const place of [...both, ...written(lang)]) { await page.goto(home + place);
+      assert.equal(await page.getAttribute('html', 'dir'), lang === 'ar' ? 'rtl' : 'ltr'); assert.equal(await page.locator('link[hreflang]').count(), both.includes(place) ? place ? 10 : 11 : 3);
       const links = await page.$$eval('a[href]', (all) => all.map((a) => a.href));
       for (const link of new Set(links)) { if (!link.startsWith(url)) { outside.add(link); continue; } const [file, id] = link.split('#');
-        if (file === page.url().split('#')[0]) { if (id && !await page.locator('#' + id).count()) problems.push(`${lang}/${path}: no #${id}`); } else if (!(await page.request.get(link)).ok()) problems.push(`${lang}/${path}: ${link}`); } }
+        if (file === page.url().split('#')[0]) { if (id && !await page.locator('#' + id).count()) problems.push(`${lang}/${place}: no #${id}`); } else if (!(await page.request.get(link)).ok()) problems.push(`${lang}/${place}: ${link}`); } }
   }));
   await browser.close(); close();
   console.log([...outside].sort().join('\n')); console.log(problems.length ? [...new Set(problems)].join('\n') : 'PASS'); process.exitCode = problems.length ? 1 : 0;
