@@ -66,10 +66,10 @@ export function page(t, {lang, root, index, css, js, here, data}) {
   <div><p class="gold"><bdi>FIXXXO SHARE SERVER</bdi></p><h2>${esc(t.srv.h)}</h2><p class="lead">${esc(t.srv.p)}</p>${facts(t.srv.f)}<p class="act">${go('server', 'btn goldbtn')}</p><p class="small">${esc(t.srv.note)}</p></div>
   ${picture('server')}
 </div></section>`,
-    mac: `<section class="wide macs" id="mac">
+    mac: `<section class="macs" id="mac"><div class="wide">
   ${picture('mac')}
-  <div><h2>${esc(t.macs.h)}</h2><p class="tag">${esc(t.macs.status)}</p><p class="lead">${esc(t.macs.p)}</p><p>${esc(t.macs.note)}</p><p class="act">${go('mac', 'btn quiet')}</p></div>
-</section>`,
+  <div><p class="name"><bdi>FIXXXO SHARE SERVER for Mac</bdi></p><h2>${esc(t.macs.h)}</h2><p class="tag">${esc(t.macs.status)}</p><p class="lead">${esc(t.macs.p)}</p><p>${esc(t.macs.note)}</p><p class="act">${go('mac')}</p></div>
+</div></section>`,
     privacy: `<section class="band" id="privacy"><div class="wide"><h2>${esc(t.safe.h)}</h2>${facts(t.safe.f)}</div></section>`,
     compare: `<section class="wide" id="compare">
   <h2>${esc(t.cmp.h)}</h2><p class="lead">${esc(t.cmp.p)}</p>
@@ -79,13 +79,13 @@ export function page(t, {lang, root, index, css, js, here, data}) {
 </section>`,
     price: `<section class="band" id="price"><div class="wide">
   <h2>${esc(t.price.h)}</h2>
-  <div class="prices">${on('tech', 'server', 'mac').map((id) => price(id, t.price[id[0]], programs[id].state === 'soon' ? t.price.ms : '', programs[id].state === 'available' && programs[id].order ? out(programs[id].order, esc(t.price.b), id === 'server' ? 'btn goldbtn' : 'btn', ` data-ev="order-${id}"`) : go(id, 'btn quiet'))).join('')}</div>
+  <div class="prices">${on('tech', 'server', 'mac').map((id) => price(id, t.price[id[0]], programs[id].state === 'soon' ? t.price.ms : id === 'mac' ? t.price.mn : '', programs[id].state === 'available' && programs[id].order ? out(programs[id].order, esc(t.price.b), id === 'server' ? 'btn goldbtn' : 'btn', ` data-ev="order-${id}"`) : go(id, 'btn quiet'))).join('')}</div>
   <p class="freebar">${esc(t.price.client)}</p>
   ${facts([t.price.key, t.price.old])}
 </div></section>`,
     download: `<section class="wide" id="download">
   <h2>${esc(t.dl.h)}</h2><p class="lead">${esc(t.dl.p)}</p>
-  <ul class="files">${on('client', 'tech', 'server', 'mac').map((id) => row(id, id === 'mac' ? t.dl.mac : t.dl.win, id === 'client' ? t.dl.note : id === 'server' && !programs.server.download ? t.dl.sn : '')).join('')}</ul>
+  <ul class="files">${on('client', 'tech', 'server', 'mac').map((id) => row(id, id === 'mac' ? t.dl.mac : t.dl.win, id === 'client' ? t.dl.note : ['server', 'mac'].includes(id) && programs[id].state === 'available' && !programs[id].download ? t.dl.sn : '')).join('')}</ul>
   <p>${out(links.telegram, esc(t.dl.tg), '')}</p>
 </section>`,
     faq: `<section class="band" id="faq"><div class="wide faq"><h2>${esc(t.faq.h)}</h2><div>${t.faq.q.map(([q, a]) => `<details><summary><span>${esc(q)}</span>${icon('chevron')}</summary><p>${esc(a)}</p></details>`).join('')}</div></div></section>`,
