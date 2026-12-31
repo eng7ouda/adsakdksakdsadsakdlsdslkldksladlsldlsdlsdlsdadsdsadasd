@@ -1,0 +1,28 @@
+# The dashboard changes only content/, i18n/ and assets/uploads/. This makes the pages from them.
+name: Build the pages
+on:
+  push:
+    branches: [main]
+    paths: ['content/**', 'i18n/**', 'assets/uploads/**', 'src/**', 'css/**', 'js/**', 'build.mjs']
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency: {group: build, cancel-in-progress: false}
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main}
+      - run: node build.mjs
+      - name: Keep the pages, if they changed
+        env: {GH_TOKEN: '${{ github.token }}'}
+        run: |
+          git add -A
+          git diff --cached --quiet && exit 0
+          git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -qm "Build the pages"
+          git push
+          # A push with this token does not start GitHub Pages by itself.
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
