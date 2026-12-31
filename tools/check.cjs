@@ -21,7 +21,7 @@ const langs = ['en', 'ar', 'zh', 'es', 'hi', 'fr', 'pt', 'ru', 'id', 'bn'];
   await page.keyboard.press('Tab'); await page.keyboard.press('Enter'); assert.ok(await page.isVisible('#for-tech'), 'with the keyboard');
   await page.locator('#server .shot').click(); await page.waitForSelector('#viewer img', {state: 'visible'}); await page.keyboard.press('Escape'); assert.ok(!await page.isVisible('#viewer'));
   await page.locator('#faq summary').first().click(); assert.ok(await page.locator('#faq details p').first().isVisible());
-  assert.equal(await page.locator('.mac a[href*="drive.google"], #mac a[href*="drive.google"]').count(), 0, 'no download for the Mac');
+  assert.equal(new Set(await page.locator('[data-ev^=download-]').evaluateAll((all) => all.map((a) => a.href))).size, 1, 'one folder has every program');
   await page.setViewportSize({width: 390, height: 800}); await page.evaluate(() => scrollTo(0, 0)); await page.click('#menu'); await page.click('#nav a[href="#faq"], #nav a[href="#price"]'); assert.ok(!await page.isVisible('#nav')); await page.context().close();
   page = await open('en', 1280, {javaScriptEnabled: false}); await page.goto(url); assert.ok(await page.isVisible('#for-tech') && await page.isVisible('#for-cust'), 'without JavaScript'); await page.context().close();
 
