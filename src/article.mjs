@@ -37,7 +37,7 @@ export function render(body, {link, words, root, lang}) {
   }
   return {html: out.join('\n'), toc, faq};
 }
-const table = (head, rows, cell) => `<table class="stack${head.length < 4 ? ' versus' : ''}"><thead><tr>${head.map((h) => `<th scope="col">${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(([h, ...r]) => `<tr><th scope="row">${cell(h)}</th>${r.map((c, i) => `<td data-l="${esc(head[i + 1])}"><span>${cell(c)}</span></td>`).join('')}</tr>`).join('')}</tbody></table>`;
+const table = (head, rows, cell) => `<table class="stack${head.length < 4 ? ' versus' : ''}"><thead><tr>${head.map((h) => h ? `<th scope="col">${esc(h)}</th>` : '<td></td>').join('')}</tr></thead><tbody>${rows.map(([h, ...r]) => `<tr><th scope="row">${cell(h)}</th>${r.map((c, i) => `<td data-l="${esc(head[i + 1])}"><span>${cell(c)}</span></td>`).join('')}</tr>`).join('')}</tbody></table>`;
 
 const prices = (s, data) => s.replace(/\{(tech|server|mac)\}/g, (_, id) => '$' + data.programs[id].price);
 const day = (d, lang) => new Date(d).toLocaleDateString(lang === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB', {dateStyle: 'long', timeZone: 'UTC'});
@@ -110,8 +110,8 @@ ${html}
 ${faq.length ? `<h2 id="faq">${esc(w.faq)}</h2><div class="asked">${faq.map((f) => f[2]).join('')}</div>` : ''}
 ${p.sources.length ? `<div class="origin"><h2>${esc(w.sources)}</h2><p>${esc(w.checked.replace('{date}', day(p.updated, lang)))}</p><p>${p.sources.map(([n, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener nofollow"><bdi>${esc(n)}</bdi></a>`).join(' · ')}</p>${p.name ? `<p>${esc(w.marks.replace('{name}', p.name))}</p>` : ''}</div>` : ''}
 </article>
-<aside class="side"><div class="buy"><b>${esc(w.card)}</b><p>${esc(prices(w.from, data))}</p><a class="btn" href="${home}#download">${icon('down')}<span>${esc(t.ui.now)}</span></a><a class="btn quiet" href="${esc(data.links.whatsapp)}" target="_blank" rel="noopener" data-ev="whatsapp">${esc(w.ask)}</a></div>
-<nav aria-label="${esc(w.contents)}"><b>${esc(w.contents)}</b>${toc.map(([i, n]) => `<a href="#${i}">${esc(n)}</a>`).join('')}${faq.length ? `<a href="#faq">${esc(w.faq)}</a>` : ''}</nav></aside></div>
+<div class="side"><div class="buy"><b>${esc(w.card)}</b><p>${esc(prices(w.from, data))}</p><a class="btn" href="${home}#download">${icon('down')}<span>${esc(t.ui.now)}</span></a><a class="btn quiet" href="${esc(data.links.whatsapp)}" target="_blank" rel="noopener" data-ev="whatsapp">${esc(w.ask)}</a></div>
+<nav aria-label="${esc(w.contents)}"><b>${esc(w.contents)}</b>${toc.map(([i, n]) => `<a href="#${i}">${esc(n)}</a>`).join('')}${faq.length ? `<a href="#faq">${esc(w.faq)}</a>` : ''}</nav></div></div>
 ${related.length ? `<section class="more"><h2>${esc(w.related)}</h2><ul class="cards">${related.map((r) => card(all[r], all[r].texts[lang], to, w, data)).join('')}</ul></section>` : ''}`; }});
 }
 

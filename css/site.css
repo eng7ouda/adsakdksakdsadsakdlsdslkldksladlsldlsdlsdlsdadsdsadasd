@@ -98,7 +98,7 @@ summary::-webkit-details-marker{display:none}.lang summary:hover{background:#efe
 
 table{width:100%;border-collapse:collapse;background:var(--card);border-radius:14px;overflow:hidden;box-shadow:0 0 0 1px var(--line);font-size:16px;line-height:1.5}
 th,td{text-align:start;padding:14px 18px;border-bottom:1px solid var(--line);vertical-align:top}tr:last-child>*{border-bottom:0}th{font-weight:600}tbody th{width:22%}
-thead th{background:#f1edf9}.editions thead th:nth-child(3){background:var(--gold);color:#2a1d00}.editions td:nth-child(3){background:#fdf6df}.editions thead th:nth-child(4){background:var(--wine);color:#fff}.versus thead th:nth-child(2){background:var(--brand);color:#fff}.versus td:nth-child(2){background:#f5f0ff;font-weight:600}
+thead :is(th,td){background:#f1edf9}.editions thead th:nth-child(3){background:var(--gold);color:#2a1d00}.editions td:nth-child(3){background:#fdf6df}.editions thead th:nth-child(4){background:var(--wine);color:#fff}.versus thead th:nth-child(2){background:var(--brand);color:#fff}.versus td:nth-child(2){background:#f5f0ff;font-weight:600}
 .yes,.nope{display:inline-flex;gap:6px;align-items:center}.yes{color:#08683f}.nope{color:#756e86}
 .versus{margin:32px 0 20px}.end{color:var(--ink)}
 
