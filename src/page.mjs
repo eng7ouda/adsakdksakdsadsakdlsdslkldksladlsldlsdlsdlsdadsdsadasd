@@ -2,6 +2,10 @@ import {checked, site, sources} from './config.mjs';
 
 export const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'})[c]);
 const path = {
+  chat: 'M4 4h16a1.5 1.5 0 0 1 1.5 1.5v10a1.5 1.5 0 0 1-1.5 1.5H10l-5 4v-4H4a1.5 1.5 0 0 1-1.5-1.5v-10A1.5 1.5 0 0 1 4 4zM7 8.5h10M7 12.5h6',
+  image: 'M4 4h16v16H4zM4 16l5-5 4 4 3-3 4 4M15 8.5h.01',
+  voice: 'M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM5.500 11a6.500 6.500 0 0 0 13 0M12 17.500V21M8.500 21h7',
+  bell: 'M6 16v-5a6 6 0 0 1 12 0v5l1.500 2h-15zM10 21h4M12 5V3',
   arrow: 'M5 12h14m-6-6 6 6-6 6', down: 'M12 4v11m-5-5 5 5 5-5M5 20h14', globe: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M3 12h18M12 3c3 3 3.5 6 3.5 9s-.5 6-3.5 9c-3-3-3.5-6-3.5-9S9 6 12 3',
   menu: 'M4 7h16M4 12h16M4 17h16', close: 'M6 6l12 12M18 6 6 18', check: 'M5 12.5l4.5 4.5L19 7.5', dash: 'M7 12h10', chevron: 'M6 9l6 6 6-6',
 };
@@ -18,6 +22,7 @@ export function page(t, {lang, root, index, css, js, here, data}) {
   const rtl = lang === 'ar', shots = rtl ? 'ar' : 'en', home = lang === 'en' ? site : site + lang + '/', dir = (l) => (l === 'en' ? root || './' : root + l + '/') + index;
   const cell = (v) => v === '+' ? `<span class="yes">${icon('check')}${esc(t.ui.yes)}</span>` : v === '-' ? `<span class="nope">${icon('dash')}${esc(t.ui.no)}</span>` : `<bdi>${esc(v)}</bdi>`;
   const table = (cls, head, rows, name) => `<table class="${cls}" aria-label="${esc(name)}"><thead><tr>${head.map((h) => `<th scope="col">${h === 'Mac' ? apple : ''}<bdi>${esc(h)}</bdi></th>`).join('')}</tr></thead><tbody>${rows.map(([h, ...cells]) => `<tr><th scope="row">${esc(h)}</th>${cells.map((c, i) => `<td data-l="${esc(head[i + 1])}">${cell(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+  const ready = parseFloat(programs.tech.version) >= 7;     // The chat and the bird came with 7.0.
   const logo = (name) => social(name, root), size = {chat: [1680, 1050], bell: [1680, 1050], tech: [1680, 1050], boxes: [1680, 1050], server: [1680, 1050], mac: [1680, 1050], take: [1200, 750], taken: [1200, 750]};
   const shot = (name, alt, eager) => { const [w, h] = size[name] || [840, 1120]; return `<button class="shot" type="button" data-zoom aria-label="${esc(t.ui.zoom)}: ${esc(alt)}"><img src="${root}assets/shots/${name}-${shots}.webp" alt="${esc(alt)}" width="${w}" height="${h}"${eager ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async"></button>`; };
   const out = (href, text, cls, more = '') => `<a class="${cls}" href="${esc(href)}" target="_blank" rel="noopener"${more}>${text}</a>`;
@@ -31,7 +36,7 @@ export function page(t, {lang, root, index, css, js, here, data}) {
   const list = (items) => `<ul class="ticks">${items.map((x) => `<li>${icon('check')}<span>${esc(x)}</span></li>`).join('')}</ul>`;
   const facts = (items) => `<dl class="facts">${items.map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>`;
   const steps = (items, pictures) => `<ol class="steps">${items.map(([a, b], i) => `<li>${shot(pictures[i], a)}<div><h3>${esc(a)}</h3><p>${esc(b)}</p></div></li>`).join('')}</ol>`;
-  const edition = (id) => `<article class="edition ${id}"><p class="fits">${esc(t[id].t)}</p><h3>${id === 'mac' ? apple : ''}<bdi>${programs[id].name}</bdi></h3>${programs[id].state === 'available' ? '' : `<span class="tag">${esc(state(id))}</span>`}<p>${esc(t[id].d)}</p>${list(t[id].f)}${id === 'server' && programs.server.order && programs.server.state === 'available' ? out(programs.server.order, `<span>${esc(t.server.b)}</span>`, 'btn', ' data-ev="order-server"') : id === 'mac' && programs.mac.order && programs.mac.state === 'available' ? out(programs.mac.order, `<span>${esc(t.mac.b)}</span>`, 'btn', ' data-ev="order-mac"') : go(id)}</article>`;
+  const edition = (id) => `<article class="edition ${id}"><p class="fits">${esc(t[id].t)}</p><h3>${id === 'mac' ? apple : ''}<bdi>${programs[id].name}</bdi></h3>${programs[id].state === 'available' ? '' : `<span class="tag">${esc(state(id))}</span>`}<p>${esc(t[id].d)}</p>${list(t[id].f)}${id === 'server' && programs.server.order && programs.server.state === 'available' ? out(programs.server.order, logo('whatsapp') + `<span>${esc(t.server.b)}</span>`, 'btn whatsapp', ' data-ev="order-server"') : id === 'mac' && programs.mac.order && programs.mac.state === 'available' ? out(programs.mac.order, logo('whatsapp') + `<span>${esc(t.mac.b)}</span>`, 'btn whatsapp', ' data-ev="order-mac"') : go(id)}</article>`;
   const price = (id, text, note, button) => `<article class="${id}"><h3>${id === 'mac' ? apple : ''}<bdi>${programs[id].name}</bdi></h3><p>${esc(text)}</p><p class="sum">${sum(id)} <span>${esc(t.ui.year)}</span></p>${note ? `<p class="small">${esc(note)}</p>` : ''}${button}</article>`;
   const row = (id, need, note) => { const p = programs[id], data = [p.version && `${esc(t.ui.version)} <bdi>${p.version}</bdi>`, p.size && `<bdi>${p.size}</bdi>`].filter(Boolean).join(' · ');
     return `<li class="${id}">${picture(id)}<div><h3>${id === 'mac' ? apple : ''}<bdi>${p.name}</bdi></h3><p>${esc(need)}${id === 'mac' ? '' : ` · <bdi>${esc(t.ui.bit)}</bdi>`}</p>${note ? `<p class="small">${esc(note)}</p>` : ''}</div><p class="data"><b>${esc(state(id))}</b>${data ? ` <br>${data}` : ''}</p>${go(id)}</li>`; };
@@ -68,7 +73,7 @@ export function page(t, {lang, root, index, css, js, here, data}) {
   <p class="warn">${esc(t.box.warn)}</p>
 </div></section>`,
     chat: `<section class="wide talk" id="chat">
-  ${parseFloat(programs.tech.version) < 7 ? `<p class="tag">${esc(t.chat.tag)}</p>` : ''}<h2>${esc(t.chat.h)}</h2><p class="lead">${esc(t.chat.p)}</p>
+  ${ready ? '' : `<p class="tag">${esc(t.chat.tag)}</p>`}<h2>${esc(t.chat.h)}</h2><p class="lead">${esc(t.chat.p)}</p>
   <div class="show">${shot('chat', t.chat.h)}${facts(t.chat.f)}</div>
   <div class="show bird"><div><h3>${esc(t.chat.b)}</h3><p>${esc(t.chat.bp)}</p>${facts(t.chat.g)}</div><div class="perch" id="perch" data-bell="${rtl ? 39.4 : 34.1}"><button type="button" class="btn quiet" id="fly" hidden>${esc(t.chat.fly)}</button>${shot('bell', t.chat.b)}</div></div>
   <div class="flyer" id="bird" aria-hidden="true" hidden>${bird}</div>
@@ -152,6 +157,7 @@ ${notice.shown ? `<p class="notice">${notice.link ? `<a href="${esc(notice.link)
     <p class="sample">${esc(t.hero.sample)}</p>
   </div>
 </div></section>
+${sections.includes('chat') ? `<section class="fresh" aria-label="${esc(t.chat.new)}"><div class="wide"><p><b>${esc(t.chat.new)}</b>${ready ? '' : `<span>${esc(t.ui.soon)}</span>`}</p><ul>${t.chat.top.map(([a, b], i) => `<li><a href="#${i === 3 ? 'perch' : 'chat'}">${icon(['chat', 'image', 'voice', 'bell'][i])}<span><b>${esc(a)}</b>${esc(b)}</span></a></li>`).join('')}</ul></div></section>` : ''}
 
 ${sections.map((id) => parts[id]).join('\n\n')}
 </main>
