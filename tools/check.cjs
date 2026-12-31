@@ -1,0 +1,48 @@
+// Opens the built site in Chromium and tries it: node tools/check.cjs
+const {chromium} = require('playwright'), assert = require('node:assert/strict');
+const serve = require('./serve.cjs');
+const langs = ['en', 'ar', 'zh', 'es', 'hi', 'fr', 'pt', 'ru', 'id', 'bn'];
+(async () => {
+  const {url, close} = await serve(), browser = await chromium.launch(), problems = [], outside = new Set();
+  const open = async (locale, width = 1280, more = {}) => { const page = await (await browser.newContext({locale, viewport: {width, height: 800}, ...more})).newPage();
+    page.on('pageerror', (e) => problems.push(e.message)); page.on('console', (m) => { if (['error', 'warning'].includes(m.type())) problems.push(page.url() + ' ' + m.text()); }); page.on('response', (r) => { if (r.status() >= 400) problems.push(r.url()); }); return page; };
+
+  // The language: the browser's is offered, never forced. The visitor's own choice is kept.
+  let page;
+  for (const [locale, offered] of [['ar-EG', 'ar'], ['pt-BR', 'pt'], ['zh-CN', 'zh'], ['en-US', ''], ['de-DE', '']]) { page = await open(locale); await page.goto(url); await page.waitForLoadState(); assert.equal(page.url(), url, locale);
+    assert.equal(await page.isVisible('#offer'), !!offered, locale); if (offered) { await page.click('#offer a:visible'); await page.waitForURL(url + offered + '/'); assert.ok(!await page.isVisible('#offer')); await page.goto('about:blank'); await page.goto(url + '#price'); await page.waitForURL(url + offered + '/#price'); } await page.context().close(); }
+  page = await open('ar-EG'); await page.goto(url + 'fr/'); await page.click('#offer button'); await page.reload(); assert.ok(!await page.isVisible('#offer'), 'closed for good');
+  await page.click('.lang summary'); await page.click('.lang [data-lang=en]'); await page.waitForURL(url); await page.goto('about:blank'); await page.goto(url); await page.waitForLoadState(); assert.equal(page.url(), url); await page.context().close();
+
+  page = await open('en'); await page.goto(url);
+  assert.ok(await page.isVisible('#for-tech') && !await page.isVisible('#for-cust'));
+  await page.click('[data-who=cust]'); assert.ok(!await page.isVisible('#for-tech') && await page.isVisible('#for-cust')); assert.equal(await page.locator('#editions .edition:visible').count(), 1);
+  await page.keyboard.press('Tab'); await page.keyboard.press('Enter'); assert.ok(await page.isVisible('#for-tech'), 'with the keyboard');
+  await page.locator('#server .shot').click(); await page.waitForSelector('#viewer img', {state: 'visible'}); await page.keyboard.press('Escape'); assert.ok(!await page.isVisible('#viewer'));
+  await page.locator('#faq summary').first().click(); assert.ok(await page.locator('#faq details p').first().isVisible());
+  assert.equal(await page.locator('.mac a[href*="drive.google"], #mac a[href*="drive.google"]').count(), 0, 'no download for the Mac');
+  await page.setViewportSize({width: 390, height: 800}); await page.evaluate(() => scrollTo(0, 0)); await page.click('#menu'); await page.click('#nav a[href="#faq"], #nav a[href="#price"]'); assert.ok(!await page.isVisible('#nav')); await page.context().close();
+  page = await open('en', 1280, {javaScriptEnabled: false}); await page.goto(url); assert.ok(await page.isVisible('#for-tech') && await page.isVisible('#for-cust'), 'without JavaScript'); await page.context().close();
+
+  // Every page at every width: nothing beside the screen, nothing cut, one main heading, all links lead somewhere.
+  await Promise.all(langs.map(async (lang) => {
+    const page = await open(lang, 1280, {reducedMotion: 'reduce'}), home = url + (lang === 'en' ? '' : lang + '/');
+    for (const path of ['', 'licenses/']) for (const width of [320, 390, 768, 1010, 1280, 1920]) {
+      await page.setViewportSize({width, height: 800}); await page.goto(home + path);
+      const bad = await page.evaluate(() => { const W = innerWidth, menu = document.querySelector('.lang'), found = []; if (menu) menu.open = true;
+        for (const e of document.querySelectorAll('body *')) { const r = e.getBoundingClientRect(), skip = e.closest('.stage,.night,.skip,thead,pre'); if (r.width && !skip && (r.right > W + 1 || r.left < -1)) found.push('beside ' + e.outerHTML.slice(0, 80)); if (r.width && !skip && e.matches('a,button,summary,th,td,h1,h2,h3,p,dt,dd') && e.scrollWidth > e.clientWidth + 1 && e.clientWidth && getComputedStyle(e).display !== 'inline') found.push('cut ' + e.outerHTML.slice(0, 80)); }
+        if (menu) menu.open = false;
+        if (document.documentElement.scrollWidth > W) found.push('scrolls sideways'); if (document.querySelectorAll('h1').length !== 1) found.push('headings');
+        if (W < 700) for (const e of document.querySelectorAll('.btn,#menu,.who button,summary,.top nav a')) { const h = e.getBoundingClientRect().height; if (h && h < 44) found.push('small ' + e.outerHTML.slice(0, 80)); }
+        return found; });
+      for (const b of bad) problems.push(`${lang}/${path} ${width}: ${b}`);
+    }
+    for (const path of ['', 'licenses/']) { await page.goto(home + path);
+      assert.equal(await page.getAttribute('html', 'dir'), lang === 'ar' ? 'rtl' : 'ltr'); assert.equal(await page.locator('link[hreflang]').count(), path ? 10 : 11);
+      const links = await page.$$eval('a[href]', (all) => all.map((a) => a.href));
+      for (const link of new Set(links)) { if (!link.startsWith(url)) { outside.add(link); continue; } const [file, id] = link.split('#');
+        if (file === page.url().split('#')[0]) { if (id && !await page.locator('#' + id).count()) problems.push(`${lang}/${path}: no #${id}`); } else if (!(await page.request.get(link)).ok()) problems.push(`${lang}/${path}: ${link}`); } }
+  }));
+  await browser.close(); close();
+  console.log([...outside].sort().join('\n')); console.log(problems.length ? [...new Set(problems)].join('\n') : 'PASS'); process.exitCode = problems.length ? 1 : 0;
+})().catch((e) => { console.error(e); process.exit(1); });

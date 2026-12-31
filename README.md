@@ -1,0 +1,25 @@
+# ip.fixxxo.com
+
+The website of Fixxxo Share, in ten languages, served by GitHub Pages from `main`. Plain HTML, CSS and JavaScript.
+
+| Path | What it is |
+| --- | --- |
+| `i18n/<language>.json` | All texts of one language. A missing text shows in English, and the build names it |
+| `src/config.mjs` | Links, prices, versions, file sizes, sources of the comparison, the list of languages |
+| `src/page.mjs` | The page and the open source page |
+| `css/site.css`, `js/site.js` | The look and the behaviour |
+| `assets/shots` | Pictures of the real programs with sample names and documentation addresses. Made by `tools/shots.cjs` from the programs' own screens |
+| `licenses` | License texts and the source of Fixxxo USB Send |
+| `static-ip` | The page of Fixxxo Static IP. Not made by the build |
+
+`index.html`, `<language>/`, `licenses/index.html`, `sitemap.xml` and `robots.txt` are written by the build. Change the sources and run:
+
+```
+node build.mjs
+node tools/check.cjs
+```
+
+A new release: change `version`, `size` and, for SERVER, `download` in `src/config.mjs`, then build.
+Without a `download` the button orders on WhatsApp.
+The page offers the language of the browser and never forces it. The visitor's own choice is kept in `localStorage` under `lang`.
+Before this check: `tools/og.cjs` makes the pictures for shared links.
