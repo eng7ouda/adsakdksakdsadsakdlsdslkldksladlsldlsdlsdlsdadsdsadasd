@@ -17,13 +17,13 @@ export function split(file) {
 
 /**
  * The text as HTML. It knows: ## and ### headings, - and 1. lists, | tables |, > warnings, !picture caption, "? question" with its answer,
- * **bold** and [text](place), where a place is another page's id, a part of the start page (#download) or an https address.
+ * **bold**, `code` and [text](place), where a place is another page's id, a part of the start page (#download) or an https address.
  * Everything else is plain text, HTML too.
  */
 export function render(body, {link, words, root, lang}) {
   const toc = [], faq = [], out = [], cell = (v) => v === '+' ? `<span class="yes">${icon('check')}${esc(words.yes)}</span>` : v === '-' ? `<span class="nope">${icon('dash')}${esc(words.no)}</span>` : line(v);
-  const line = (s) => sums(esc(s)).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, text, to) => { const [href, more] = link(to.replace(/&amp;/g, '&')); return `<a href="${esc(href)}"${more}>${text}</a>`; });
-  const plain = (s) => s.replace(/\*\*/g, '').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1');
+  const line = (s) => sums(esc(s)).replace(/`([^`]+)`/g, '<code dir="ltr">$1</code>').replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, text, to) => { const [href, more] = link(to.replace(/&amp;/g, '&')); return `<a href="${esc(href)}"${more}>${text}</a>`; });
+  const plain = (s) => s.replace(/\*\*|`/g, '').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1');
   for (const block of body.split(/\n{2,}/)) for (const part of block.split(/\n(?=\? |#{2,3} |\| |!)|(?<=^#{2,3} .*)\n|(?<=^!.*)\n|(?<=^\|.*)\n(?!\|)/).reduce((all, p) => { if (p.startsWith('|') && all.at(-1)?.startsWith('|')) all[all.length - 1] += '\n' + p; else all.push(p); return all; }, [])) {
     const text = part.trim(); if (!text) continue; const rows = text.split('\n');
     if (text.startsWith('## ')) { const id = 's' + (toc.length + 1); toc.push([id, text.slice(3)]); out.push(`<h2 id="${id}">${line(text.slice(3))}</h2>`); }
@@ -112,7 +112,7 @@ export function article(t, w, id, {lang, all, css, js, index, data}) {
 <p class="small">Fixxxo · ${esc(w.updated)} <time datetime="${p.updated}">${day(p.updated, lang)}</time></p>
 ${html}
 ${faq.length ? `<h2 id="faq">${esc(w.faq)}</h2><div class="asked">${faq.map((f) => f[2]).join('')}</div>` : ''}
-${p.sources.length ? `<div class="origin"><h2>${esc(w.sources)}</h2><p>${esc(w.checked.replace('{date}', day(p.updated, lang)))}</p><p>${p.sources.map(([n, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener nofollow"><bdi>${esc(n)}</bdi></a>`).join(' · ')}</p>${p.name ? `<p>${esc(w.marks.replace('{name}', p.name))}</p>` : ''}</div>` : ''}
+${p.sources.length ? `<div class="origin"><h2>${esc(w.sources)}</h2>${p.sources.length && (p.kind === 'compare' || p.category === 'compare') ? `<p>${esc(w.checked.replace('{date}', day(p.updated, lang)))}</p>` : ''}<p>${p.sources.map(([n, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener nofollow"><bdi>${esc(n)}</bdi></a>`).join(' · ')}</p>${p.name ? `<p>${esc(w.marks.replace('{name}', p.name))}</p>` : ''}</div>` : ''}
 </article>
 <div class="side"><div class="buy"><b>${esc(w.card)}</b><p>${sums(esc(prices(w.from, data)))}</p><a class="btn" href="${home}#download">${icon('down')}<span>${esc(t.ui.now)}</span></a><a class="btn whatsapp" href="${esc(data.links.whatsapp)}" target="_blank" rel="noopener" data-ev="whatsapp">${social('whatsapp', root)}<span>${esc(w.ask)}</span></a></div>
 <nav aria-label="${esc(w.contents)}"><b>${esc(w.contents)}</b>${toc.map(([i, n]) => `<a href="#${i}">${esc(n)}</a>`).join('')}${faq.length ? `<a href="#faq">${esc(w.faq)}</a>` : ''}</nav></div></div>
