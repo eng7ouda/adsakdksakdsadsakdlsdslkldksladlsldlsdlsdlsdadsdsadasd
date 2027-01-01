@@ -1,21 +1,166 @@
 {
   "schema": 1,
   "programs": {
-    "client": {"name": "Fixxxo Share Client", "shown": true, "state": "available", "version": "6.9", "size": "27 MB", "download": "https://drive.google.com/drive/folders/1yKOGQNR347JGIAxy3UJVMV4KC6ubQyv8", "order": "", "price": 0, "offer": null, "picture": null},
-    "tech": {"name": "Fixxxo Share Technician", "shown": true, "state": "available", "version": "6.9", "size": "138 MB", "download": "https://drive.google.com/drive/folders/1yKOGQNR347JGIAxy3UJVMV4KC6ubQyv8", "order": "Fixxxo Share 20$\n1100 جنيه مصري", "price": 20, "offer": null, "picture": null},
-    "server": {"name": "FIXXXO SHARE SERVER", "shown": true, "state": "available", "version": "6.9", "size": "", "download": "https://drive.google.com/drive/folders/1yKOGQNR347JGIAxy3UJVMV4KC6ubQyv8", "order": "FIXXXO SHARE SERVER (24 hours, Windows) 50$", "price": 50, "offer": null, "picture": null},
-    "mac": {"name": "Fixxxo Share for Mac", "shown": true, "state": "available", "version": "", "size": "", "download": "https://drive.google.com/drive/folders/1yKOGQNR347JGIAxy3UJVMV4KC6ubQyv8", "order": "Fixxxo Share for Mac 50$\nMac model and macOS version:", "price": 50, "offer": null, "picture": null}
+    "client": {
+      "name": "Fixxxo Share Client",
+      "shown": true,
+      "state": "available",
+      "version": "7.1",
+      "size": "27 MB",
+      "download": "https://drive.google.com/drive/folders/1yKOGQNR347JGIAxy3UJVMV4KC6ubQyv8",
+      "order": "",
+      "price": 0,
+      "offer": null,
+      "picture": null
+    },
+    "tech": {
+      "name": "Fixxxo Share Technician",
+      "shown": true,
+      "state": "available",
+      "version": "7.1",
+      "size": "138 MB",
+      "download": "https://drive.google.com/drive/folders/1yKOGQNR347JGIAxy3UJVMV4KC6ubQyv8",
+      "order": "Fixxxo Share 20$\n1100 جنيه مصري",
+      "price": 20,
+      "offer": null,
+      "picture": null
+    },
+    "server": {
+      "name": "FIXXXO SHARE SERVER",
+      "shown": true,
+      "state": "available",
+      "version": "7.1",
+      "size": "",
+      "download": "https://drive.google.com/drive/folders/1yKOGQNR347JGIAxy3UJVMV4KC6ubQyv8",
+      "order": "FIXXXO SHARE SERVER (24 hours, Windows) 50$",
+      "price": 50,
+      "offer": null,
+      "picture": null
+    },
+    "mac": {
+      "name": "Fixxxo Share for Mac",
+      "shown": true,
+      "state": "available",
+      "version": "",
+      "size": "",
+      "download": "https://drive.google.com/drive/folders/1yKOGQNR347JGIAxy3UJVMV4KC6ubQyv8",
+      "order": "Fixxxo Share for Mac 50$\nMac model and macOS version:",
+      "price": 50,
+      "offer": null,
+      "picture": null
+    }
   },
-  "links": {"whatsapp": "https://wa.me/201124825067", "telegram": "https://t.me/+ITNEx6EZ0lk1NDdk", "facebook": "https://www.facebook.com/fixxxo"},
+  "links": {
+    "whatsapp": "https://wa.me/201124825067",
+    "telegram": "https://t.me/+ITNEx6EZ0lk1NDdk",
+    "facebook": "https://www.facebook.com/fixxxo"
+  },
   "sections": [
-    {"id": "editions", "shown": true}, {"id": "how", "shown": true}, {"id": "boxes", "shown": true}, {"id": "chat", "shown": true}, {"id": "server", "shown": true}, {"id": "mac", "shown": true}, {"id": "privacy", "shown": true},
-    {"id": "compare", "shown": true}, {"id": "price", "shown": true}, {"id": "download", "shown": true}, {"id": "faq", "shown": true}, {"id": "support", "shown": true}
+    {
+      "id": "editions",
+      "shown": true
+    },
+    {
+      "id": "how",
+      "shown": true
+    },
+    {
+      "id": "boxes",
+      "shown": true
+    },
+    {
+      "id": "chat",
+      "shown": true
+    },
+    {
+      "id": "server",
+      "shown": true
+    },
+    {
+      "id": "mac",
+      "shown": true
+    },
+    {
+      "id": "privacy",
+      "shown": true
+    },
+    {
+      "id": "compare",
+      "shown": true
+    },
+    {
+      "id": "price",
+      "shown": true
+    },
+    {
+      "id": "download",
+      "shown": true
+    },
+    {
+      "id": "faq",
+      "shown": true
+    },
+    {
+      "id": "support",
+      "shown": true
+    }
   ],
   "languages": [
-    {"id": "en", "name": "English", "shown": true}, {"id": "ar", "name": "العربية", "shown": true}, {"id": "zh", "name": "简体中文", "shown": true}, {"id": "es", "name": "Español", "shown": true}, {"id": "hi", "name": "हिन्दी", "shown": true},
-    {"id": "fr", "name": "Français", "shown": true}, {"id": "pt", "name": "Português", "shown": true}, {"id": "ru", "name": "Русский", "shown": true}, {"id": "id", "name": "Bahasa Indonesia", "shown": true}, {"id": "bn", "name": "বাংলা", "shown": true}
+    {
+      "id": "en",
+      "name": "English",
+      "shown": true
+    },
+    {
+      "id": "ar",
+      "name": "العربية",
+      "shown": true
+    },
+    {
+      "id": "zh",
+      "name": "简体中文",
+      "shown": true
+    },
+    {
+      "id": "es",
+      "name": "Español",
+      "shown": true
+    },
+    {
+      "id": "hi",
+      "name": "हिन्दी",
+      "shown": true
+    },
+    {
+      "id": "fr",
+      "name": "Français",
+      "shown": true
+    },
+    {
+      "id": "pt",
+      "name": "Português",
+      "shown": true
+    },
+    {
+      "id": "ru",
+      "name": "Русский",
+      "shown": true
+    },
+    {
+      "id": "id",
+      "name": "Bahasa Indonesia",
+      "shown": true
+    },
+    {
+      "id": "bn",
+      "name": "বাংলা",
+      "shown": true
+    }
   ],
-  "notice": {"shown": false, "link": ""},
+  "notice": {
+    "shown": false,
+    "link": ""
+  },
   "admin": "",
   "stats": ""
 }
