@@ -161,6 +161,6 @@
     "shown": false,
     "link": ""
   },
-  "admin": "",
-  "stats": ""
+  "admin": "https://fixxxo-site-admin.fixxxo-com.workers.dev",
+  "stats": "https://fixxxo-site-stats.fixxxo-com.workers.dev"
 }
