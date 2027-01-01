@@ -6,6 +6,7 @@ const langs = ['en', 'ar', 'zh', 'es', 'hi', 'fr', 'pt', 'ru', 'id', 'bn'];
 (async () => {
   const {url, close} = await serve(), browser = await chromium.launch(), problems = [], outside = new Set();
   const open = async (locale, width = 1280, more = {}) => { const page = await (await browser.newContext({locale, viewport: {width, height: 800}, ...more})).newPage();
+    await page.route(/fixxxo-site-stats/, (r) => r.fulfill({status: 204}));     // The counter of the live site takes nothing from a check.
     page.on('pageerror', (e) => problems.push(e.message)); page.on('console', (m) => { if (['error', 'warning'].includes(m.type())) problems.push(page.url() + ' ' + m.text()); }); page.on('response', (r) => { if (r.status() >= 400) problems.push(r.url()); }); return page; };
 
   // The language: the browser's is offered, never forced. The visitor's own choice is kept.
