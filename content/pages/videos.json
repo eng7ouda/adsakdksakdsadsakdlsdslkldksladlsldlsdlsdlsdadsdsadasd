@@ -1,0 +1,21 @@
+{
+  "label": {"en": "Video guide", "ar": "شرح البرنامج", "zh": "视频教程", "es": "Videoguía", "hi": "वीडियो गाइड", "fr": "Guide vidéo", "pt": "Guia em vídeo", "ru": "Видеоинструкция", "id": "Panduan video", "bn": "ভিডিও গাইড"},
+  "published": "2027-01-02",
+  "videos": [{"id": "port", "seconds": 86}, {"id": "box", "seconds": 78}],
+  "en": {
+    "title": "How to Use Fixxxo Share: Video Guide | Phone Port and Box Sharing", "desc": "Two short videos in English and Arabic: take a customer’s phone port from their PC, and use a box or dongle that is plugged in somewhere else.",
+    "h1": "How Fixxxo Share works, in two short videos", "intro": "One for each job: working on a customer’s phone from your own PC, and using a box that is in another shop.", "pick": "Language of the videos",
+    "note": "The screens are the real program, version 7.1, with sample names and addresses.",
+    "next": "Ready to try it?", "nextP": "The customer’s program is free. The technician needs a subscription.",
+    "port": {"h": "Take a customer’s phone port", "p": "The phone stays with the customer, and appears on the technician’s PC as if it were plugged in there.", "steps": ["The technician copies the IP from the program and sends it to the customer.", "The customer opens the customer’s program and chooses **Send a USB port**.", "The customer types a name, pastes the IP and presses **Connect**.", "The technician presses **Automatic**, and the customer plugs the phone in.", "The phone appears with its COM port. When the work is done, the technician presses **End session**."]},
+    "box": {"h": "Share a box or dongle", "p": "The box stays at the technician’s, and works on the customer’s PC.", "steps": ["The customer opens the customer’s program and chooses **Receive a box or dongle**.", "The customer pastes the technician’s IP, types a name and presses **Connect**.", "The bird sings and the bell swings at the technician’s, who presses **Accept**.", "The customer presses **Take** on the box. It has 30 minutes, and **+15** adds time.", "When finished, the customer presses **Return**, and the box works at the technician’s again."]}
+  },
+  "ar": {
+    "title": "شرح برنامج Fixxxo Share بالفيديو | سحب البورت وشير البوكس", "desc": "فيديوهين قصيرين بالعربي والإنجليزي: إزاي تسحب بورت موبايل العميل على جهازك، وإزاي تشتغل على بوكس أو دونجل متوصل في مكان تاني.",
+    "h1": "شرح البرنامج في فيديوهين قصيرين", "intro": "فيديو لكل شغلانة: إزاي تشتغل على موبايل العميل من جهازك، وإزاي تستخدم بوكس موجود في محل تاني.", "pick": "لغة الفيديو",
+    "note": "الشاشات من البرنامج نفسه، إصدار 7.1، بأسماء وعناوين تجريبية.",
+    "next": "جاهز تجرّب؟", "nextP": "برنامج العميل مجاني، والفني بيحتاج اشتراك.",
+    "port": {"h": "سحب بورت العميل", "p": "الموبايل بيفضل مع العميل، ويظهر على جهاز الفني كأنه متوصل بيه.", "steps": ["الفني ينسخ الـ IP من برنامجه ويبعته للعميل.", "العميل يفتح برنامج العميل ويختار **إرسال بورت**.", "العميل يكتب اسمه ويلصق الـ IP ويدوس **اتصال**.", "الفني يدوس **أوتوماتيك**، والعميل يوصّل الموبايل بالكابل.", "الموبايل يظهر عند الفني برقم البورت. ولما يخلّص يدوس **إنهاء الجلسة**."]},
+    "box": {"h": "شير البوكس والدونجل", "p": "البوكس بيفضل عند الفني، ويشتغل على جهاز العميل.", "steps": ["العميل يفتح برنامج العميل ويختار **سحب بوكس أو دونجل**.", "يلصق IP الفني ويكتب اسمه ويدوس **اتصال**.", "العصفورة تغرّد والجرس يتهز عند الفني، فيدوس **قبول**.", "العميل يدوس **سحب** على البوكس. معاه 30 دقيقة، و**+15** بيزوّد الوقت.", "لما يخلّص يدوس **إرجاع**، والبوكس يرجع يشتغل عند الفني."]}
+  }
+}

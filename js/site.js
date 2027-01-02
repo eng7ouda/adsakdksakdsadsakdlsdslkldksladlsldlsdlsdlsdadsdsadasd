@@ -40,6 +40,9 @@
     slider.addEventListener('click', (e) => { if (swiped) { swiped = false; e.preventDefault(); } }, true);
     setInterval(() => { if (!held && !over && !document.hidden && !slider.matches(':focus-within') && slides.length > 1) show(at + 1); }, 6000);
   }
+  // The videos in one language at a time. Without this script both stand there.
+  const tongue = document.querySelector('.tongue'), speak = (l) => { for (const b of all('[data-tongue]')) b.setAttribute('aria-pressed', b.dataset.tongue === l); for (const v of all('video[data-in]')) { v.hidden = v.dataset.in !== l; if (v.hidden) v.pause(); } };
+  if (tongue) { tongue.hidden = false; for (const b of all('[data-tongue]')) b.onclick = () => speak(b.dataset.tongue); speak(own); }
   for (const f of all('.filter')) { f.hidden = false; f.onclick = (e) => { const b = e.target.closest('button'); if (!b) return; for (const o of f.children) o.setAttribute('aria-pressed', o === b); for (const li of all('.posts li')) li.hidden = !!b.dataset.kind && li.dataset.of !== b.dataset.kind; }; }
 
   // What is below the first screen comes up when it is reached, one after the other. Without this script it simply stands there.

@@ -1,6 +1,6 @@
 // The pages that are written as texts: services, comparisons and the blog. content/pages/<id>.<language>.md
 import {site} from './config.mjs';
-import {esc, footer, icon, social} from './page.mjs';
+import {esc, footer, guide, icon, social} from './page.mjs';
 
 // A price reads the same in both directions of writing.
 const sums = (html) => html.replace(/\$(\d+(?:\.\d+)?)|(\d+(?:\.\d+)?)\$/g, (_, a, b) => `<bdi dir="ltr">$${a || b}</bdi>`);
@@ -74,7 +74,7 @@ ${shown.map((l) => `<link rel="alternate" hreflang="${l}" href="${at(l)}">`).joi
 <a class="skip" href="#main">${esc(t.ui.skip)}</a>
 <header class="top" id="top"><div class="wide">
   <a class="brand" href="${home}"><img src="${root}img/logo.png" alt="" width="36" height="36"><b dir="ltr">Fixxxo Share</b></a>
-  <nav id="nav" aria-label="${esc(t.ui.menu)}"><a href="${home}">${esc(t.foot.home)}</a><a href="${home}#editions">${esc(t.nav[0])}</a>${nav}<a href="${home}#price">${esc(t.nav[3])}</a><a href="${home}#support">${esc(t.nav[5])}</a></nav>
+  <nav id="nav" aria-label="${esc(t.ui.menu)}"><a href="${home}">${esc(t.foot.home)}</a><a href="${home}#editions">${esc(t.nav[0])}</a>${nav}<a href="${home}#price">${esc(t.nav[3])}</a><a href="${home}#support">${esc(t.nav[5])}</a>${guide(data, lang, root, index, path === 'videos')}</nav>
   <details class="lang"><summary aria-label="${esc(t.ui.language)}: ${lang.toUpperCase()} ${esc(names[lang])}">${icon('globe')}<span data-code="${lang.toUpperCase()}">${esc(names[lang])}</span></summary><div>${shown.map((l) => `<a href="${there(l)}" lang="${l}" hreflang="${l}" data-lang="${l}"${l === lang ? ' aria-current="true"' : ''}>${esc(names[l])}</a>`).join('')}</div></details>
   <a class="btn small-btn" href="${home}#download">${esc(t.ui.now)}</a>
   <button id="menu" type="button" aria-expanded="false" aria-controls="nav" aria-label="${esc(t.ui.menu)}">${icon('menu')}</button>
@@ -145,4 +145,17 @@ export function hub(t, w, kind, {lang, all, css, js, index, data}) {
     main: ({to, root, home}) => kind === 'blog' ? `<div class="masthead"><h1>${esc(w.blogH)}</h1><p>${esc(w.blogP)}</p></div>${magazine(t, w, list, {lang, all, data, root, home, to})}` : `<h1>${esc(w[kind + 'H'])}</h1><p class="lead">${esc(w[kind + 'P'])}</p>
 ${kind === 'compare' ? table(w.table[0], w.table.slice(1).map((r) => r.map((c) => prices(c, data))), (c) => sums(esc(c))) : ''}
 <ul class="cards">${list.map((p) => card(p, p.texts[lang], to, w, data, root, lang)).join('')}</ul>`});
+}
+
+/** The program in two videos. Each is there in both languages; js/site.js leaves the chosen one. */
+export function videos(t, w, {lang, css, js, index, data}) {
+  const g = data.guide, v = g[lang], names = Object.fromEntries(data.languages), langs = [lang, lang === 'ar' ? 'en' : 'ar'], file = (id, l, type) => `assets/videos/${id}-${l}.${type}`;
+  return shell(t, w, {lang, path: 'videos', has: ['en', 'ar'], title: v.title, desc: v.desc, type: 'website', crumbs: [], css, js, index, data,
+    schema: () => g.videos.map(({id, seconds}) => ({'@type': 'VideoObject', name: v[id].h, description: v[id].p, inLanguage: lang, uploadDate: g.published + 'T00:00:00Z', duration: `PT${Math.floor(seconds / 60)}M${seconds % 60}S`, thumbnailUrl: site + file(id, lang, 'webp'), contentUrl: site + file(id, lang, 'mp4')})),
+    main: ({root, home}) => `<h1>${esc(v.h1)}</h1><p class="lead">${esc(v.intro)}</p>
+<div class="tongue" role="group" aria-label="${esc(v.pick)}" hidden><span>${esc(v.pick)}</span>${langs.map((l, i) => `<button type="button" data-tongue="${l}" lang="${l}" aria-pressed="${!i}">${esc(names[l])}</button>`).join('')}</div>
+${g.videos.map(({id}) => `<section class="watch" id="${id}"><div>${langs.map((l) => `<video controls playsinline preload="none" width="1920" height="1080" poster="${root}${file(id, l, 'webp')}" src="${root}${file(id, l, 'mp4')}" data-in="${l}" aria-label="${esc(v[id].h)} (${esc(names[l])})"></video>`).join('')}</div>
+<div><h2>${esc(v[id].h)}</h2><p>${esc(v[id].p)}</p><ol>${v[id].steps.map((s) => `<li>${esc(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace('+15', '<bdi dir="ltr">+15</bdi>')}</li>`).join('')}</ol></div></section>`).join('\n')}
+<p class="small">${esc(v.note)}</p>
+<section class="try"><h2>${esc(v.next)}</h2><p>${esc(v.nextP)}</p><p class="act"><a class="btn" href="${home}#download">${icon('down')}<span>${esc(t.ui.now)}</span></a><a class="btn whatsapp" href="${esc(data.links.whatsapp)}" target="_blank" rel="noopener" data-ev="whatsapp">${social('whatsapp', root)}<span>${esc(w.ask)}</span></a></p></section>`});
 }

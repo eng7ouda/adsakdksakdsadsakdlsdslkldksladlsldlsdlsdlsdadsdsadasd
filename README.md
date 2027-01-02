@@ -11,6 +11,7 @@ The website of Fixxxo Share, in ten languages, served by GitHub Pages from `main
 | `css/site.css`, `js/site.js` | The look and the behaviour |
 | `assets/shots` | Pictures of the real programs with sample names and documentation addresses. Made by `tools/shots.cjs` from the programs' own screens |
 | `assets/covers` | The pictures of the articles, close-ups of the screens in `assets/shots`. Made by `tools/covers.cjs`, then saved as WebP at 1280 and 640 wide. A new article needs its line in that file |
+| `assets/videos`, `content/pages/videos.json` | The video guide in Arabic and English, and the texts of its page `videos/` |
 | `licenses` | License texts and the source of Fixxxo USB Send |
 | `static-ip` | The page of Fixxxo Static IP. Not made by the build |
 

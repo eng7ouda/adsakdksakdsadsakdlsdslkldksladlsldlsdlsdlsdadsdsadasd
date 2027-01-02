@@ -1,6 +1,6 @@
 // The site on this computer, as GitHub Pages serves it.
 const http = require('node:http'), {readFileSync} = require('node:fs'), {extname, join, normalize} = require('node:path');
-const types = {'.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.woff2': 'font/woff2', '.xml': 'application/xml', '.txt': 'text/plain; charset=utf-8', '.zip': 'application/zip'};
+const types = {'.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.woff2': 'font/woff2', '.xml': 'application/xml', '.txt': 'text/plain; charset=utf-8', '.zip': 'application/zip', '.mp4': 'video/mp4'};
 module.exports = () => new Promise((ready) => {
   const server = http.createServer((req, res) => {
     let file = normalize(decodeURIComponent(req.url.split('?')[0])); if (file.endsWith('/')) file += 'index.html';
