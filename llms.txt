@@ -9,7 +9,7 @@
 - Direct chat between customer and technician with pictures, voice messages and a bell
 - Some box programs refuse USB sharing, so a box should be tried before relying on it
 - Download, prices and support: https://ip.fixxxo.com/
-- Two short videos that show both jobs: https://ip.fixxxo.com/videos/ (Arabic: https://ip.fixxxo.com/ar/videos/)
+- Two short videos that show both jobs: https://ip.fixxxo.com/videos/ (Arabic: https://ip.fixxxo.com/ar/videos/, and eight more languages)
 
 ## Services
 

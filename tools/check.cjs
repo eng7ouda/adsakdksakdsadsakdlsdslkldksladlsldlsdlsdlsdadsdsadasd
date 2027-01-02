@@ -34,7 +34,7 @@ const part = process.argv[2], chosen = part === 'start' ? [] : part ? part.split
     const kind = page.locator('.filter button').nth(1); await kind.click(); assert.equal(await page.locator('.posts li:visible').count(), await page.locator(`.posts li[data-of="${await kind.getAttribute('data-kind')}"]`).count()); }
 
   // The video guide: one language at a time, the page's own first, and every file is there.
-  for (const [place, own, other] of [['videos/', 'en', 'ar'], ['ar/videos/', 'ar', 'en']]) { page = await open(own); await page.goto(url + place); const on = () => page.locator('video:visible').evaluateAll((all) => all.map((v) => v.dataset.in).join());
+  for (const [place, own, other] of [['videos/', 'en', 'ar'], ['ar/videos/', 'ar', 'en'], ['hi/videos/', 'hi', 'ar'], ['zh/videos/', 'zh', 'en']]) { page = await open(own); await page.goto(url + place); const on = () => page.locator('video:visible').evaluateAll((all) => all.map((v) => v.dataset.in).join());
     assert.equal(await on(), `${own},${own}`); await page.click(`[data-tongue=${other}]`); assert.equal(await on(), `${other},${other}`); assert.ok(await page.locator('.top .guide[aria-current]').isVisible());
     for (const src of await page.locator('video').evaluateAll((all) => all.flatMap((v) => [v.src, v.poster]))) assert.ok((await page.request.get(src)).ok(), src); await page.context().close(); }
 
@@ -48,7 +48,7 @@ const part = process.argv[2], chosen = part === 'start' ? [] : part ? part.split
 
   // Services, comparisons and the blog: all that the map of the site names, in the two languages that have them.
   const both = ['', 'licenses/'], map = [...fs.readFileSync(path.join(base, 'sitemap.xml'), 'utf8').matchAll(/<loc>https:\/\/ip\.fixxxo\.com\/([^<]*)<\/loc>/g)].map((m) => m[1]).filter((p) => !/(^|\/)licenses\/$|^static-ip|^([a-z]{2}\/)?$/.test(p));
-  const written = (lang) => map.filter((p) => lang === 'en' ? !p.startsWith('ar/') : p.startsWith(lang + '/')).map((p) => lang === 'en' ? p : p.slice(3)); assert.equal(written('en').length, written('ar').length);
+  const written = (lang) => map.filter((p) => lang === 'en' ? !/^[a-z]{2}\//.test(p) : p.startsWith(lang + '/')).map((p) => lang === 'en' ? p : p.slice(3)); assert.equal(written('en').length, written('ar').length);
 
   // Every page at every width: nothing beside the screen, nothing cut, one main heading, all links lead somewhere.
   await Promise.all(chosen.map(async (lang) => {
@@ -64,7 +64,7 @@ const part = process.argv[2], chosen = part === 'start' ? [] : part ? part.split
       for (const b of bad) problems.push(`${lang}/${place} ${width}: ${b}`);
     }
     for (const place of [...both, ...written(lang)]) { await page.goto(home + place);
-      assert.equal(await page.getAttribute('html', 'dir'), lang === 'ar' ? 'rtl' : 'ltr'); assert.equal(await page.locator('link[hreflang]').count(), both.includes(place) ? place ? 10 : 11 : 3);
+      assert.equal(await page.getAttribute('html', 'dir'), lang === 'ar' ? 'rtl' : 'ltr'); assert.equal(await page.locator('link[hreflang]').count(), both.includes(place) ? place ? 10 : 11 : place === 'videos/' ? 11 : 3, place); if (place !== 'licenses/') assert.equal(await page.locator('.lang a').count(), 10, 'every language on ' + place);
       const links = await page.$$eval('a[href]', (all) => all.map((a) => a.href));
       for (const link of new Set(links)) { if (!link.startsWith(url)) { outside.add(link); continue; } const [file, id] = link.split('#');
         if (file === page.url().split('#')[0]) { if (id && !await page.locator('#' + id).count()) problems.push(`${lang}/${place}: no #${id}`); } else if (!(await page.request.get(link)).ok()) problems.push(`${lang}/${place}: ${link}`); } }

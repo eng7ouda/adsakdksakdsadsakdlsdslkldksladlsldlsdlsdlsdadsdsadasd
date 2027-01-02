@@ -44,12 +44,13 @@ const table = (head, rows, cell) => `<table class="stack${head.length < 4 ? ' ve
 const prices = (s, data) => s.replace(/\{(tech|server|mac)\}/g, (_, id) => '$' + data.programs[id].price);
 const day = (d, lang) => new Date(d).toLocaleDateString(lang === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB', {dateStyle: 'long', timeZone: 'UTC'});
 
-/** What every one of these pages has around its text. `has` are the languages that this page is written in. */
+/** What every one of these pages has around its text. The menu of languages always names all of them: one that has no such page opens its start page. `has` are the languages that this page is written in. */
 function shell(t, w, {lang, path, has, title, desc, type, crumbs, schema, css, js, index, data, main}) {
   const rtl = lang === 'ar', at = (l) => site + (l === 'en' ? '' : l + '/') + path + '/', deep = (lang === 'en' ? '' : lang + '/') + path, root = '../'.repeat(deep.split('/').length), home = root + (lang === 'en' ? '' : lang + '/') + index;
   const names = Object.fromEntries(data.languages), there = (l) => root + (l === 'en' ? '' : l + '/') + path + '/' + index, shown = has.filter((l) => names[l]);
   const trail = [[t.foot.home, home, ''], ...crumbs.map(([n, p]) => [n, root + (lang === 'en' ? '' : lang + '/') + p + '/' + index, p])];
-  const nav = [[w.compare, 'compare'], [w.blog, 'blog']].map(([n, p]) => `<a href="${root}${lang === 'en' ? '' : lang + '/'}${p}/${index}"${path === p ? ' aria-current="page"' : ''}>${esc(n)}</a>`).join('');
+  // A language without written articles has the same two places on its start page.
+  const nav = !w.blog ? [[t.nav[1], 'how'], [t.nav[2], 'compare']].map(([n, p]) => `<a href="${home}#${p}">${esc(n)}</a>`).join('') : [[w.compare, 'compare'], [w.blog, 'blog']].map(([n, p]) => `<a href="${root}${lang === 'en' ? '' : lang + '/'}${p}/${index}"${path === p ? ' aria-current="page"' : ''}>${esc(n)}</a>`).join('');
   const graph = {'@context': 'https://schema.org', '@graph': [...schema(at(lang)), {'@type': 'BreadcrumbList', itemListElement: [...trail.map(([name, , p]) => [name, site + (lang === 'en' ? '' : lang + '/') + (p && p + '/')]), [title, at(lang)]].map(([name, item], i) => ({'@type': 'ListItem', position: i + 1, name, item}))}]};
   return `<!DOCTYPE html>
 <html lang="${lang}" dir="${rtl ? 'rtl' : 'ltr'}"${data.stats ? ` data-stats="${esc(data.stats)}"` : ''}>
@@ -76,7 +77,7 @@ ${shown.map((l) => `<link rel="alternate" hreflang="${l}" href="${at(l)}">`).joi
   <a class="brand" href="${home}"><img src="${root}img/logo.png" alt="" width="36" height="36"><b dir="ltr">Fixxxo Share</b></a>
   <nav id="nav" aria-label="${esc(t.ui.menu)}"><a href="${home}">${esc(t.foot.home)}</a><a href="${home}#editions">${esc(t.nav[0])}</a>${nav}<a href="${home}#price">${esc(t.nav[3])}</a><a href="${home}#support">${esc(t.nav[5])}</a></nav>
   ${guide(data, lang, root, index, path === 'videos')}
-  <details class="lang"><summary aria-label="${esc(t.ui.language)}: ${lang.toUpperCase()} ${esc(names[lang])}">${icon('globe')}<span data-code="${lang.toUpperCase()}">${esc(names[lang])}</span></summary><div>${shown.map((l) => `<a href="${there(l)}" lang="${l}" hreflang="${l}" data-lang="${l}"${l === lang ? ' aria-current="true"' : ''}>${esc(names[l])}</a>`).join('')}</div></details>
+  <details class="lang"><summary aria-label="${esc(t.ui.language)}: ${lang.toUpperCase()} ${esc(names[lang])}">${icon('globe')}<span data-code="${lang.toUpperCase()}">${esc(names[lang])}</span></summary><div>${data.languages.map(([l]) => `<a href="${shown.includes(l) ? there(l) : root + (l === 'en' ? '' : l + '/') + index}" lang="${l}" hreflang="${l}" data-lang="${l}"${l === lang ? ' aria-current="true"' : ''}>${esc(names[l])}</a>`).join('')}</div></details>
   <a class="btn small-btn" href="${home}#download">${esc(t.ui.now)}</a>
   <button id="menu" type="button" aria-expanded="false" aria-controls="nav" aria-label="${esc(t.ui.menu)}">${icon('menu')}</button>
 </div></header>
@@ -148,10 +149,10 @@ ${kind === 'compare' ? table(w.table[0], w.table.slice(1).map((r) => r.map((c) =
 <ul class="cards">${list.map((p) => card(p, p.texts[lang], to, w, data, root, lang)).join('')}</ul>`});
 }
 
-/** The program in two videos. Each is there in both languages; js/site.js leaves the chosen one. */
+/** The program in two videos, in the language of the page. English and Arabic are there too; js/site.js leaves the chosen one. */
 export function videos(t, w, {lang, css, js, index, data}) {
-  const g = data.guide, v = g[lang], names = Object.fromEntries(data.languages), langs = [lang, lang === 'ar' ? 'en' : 'ar'], file = (id, l, type) => `assets/videos/${id}-${l}.${type}`;
-  return shell(t, w, {lang, path: 'videos', has: ['en', 'ar'], title: v.title, desc: v.desc, type: 'website', crumbs: [], css, js, index, data,
+  const g = data.guide, v = g[lang], names = Object.fromEntries(data.languages), langs = [...new Set([lang, 'en', 'ar'])], file = (id, l, type) => `assets/videos/${id}-${l}.${type}`;
+  return shell(t, w, {lang, path: 'videos', has: data.languages.map(([l]) => l), title: v.title, desc: v.desc, type: 'website', crumbs: [], css, js, index, data,
     schema: () => g.videos.map(({id, seconds}) => ({'@type': 'VideoObject', name: v[id].h, description: v[id].p, inLanguage: lang, uploadDate: g.published + 'T00:00:00Z', duration: `PT${Math.floor(seconds / 60)}M${seconds % 60}S`, thumbnailUrl: site + file(id, lang, 'webp'), contentUrl: site + file(id, lang, 'mp4')})),
     main: ({root, home}) => `<h1>${esc(v.h1)}</h1><p class="lead">${esc(v.intro)}</p>
 <div class="tongue" role="group" aria-label="${esc(v.pick)}" hidden><span>${esc(v.pick)}</span>${langs.map((l, i) => `<button type="button" data-tongue="${l}" lang="${l}" aria-pressed="${!i}">${esc(names[l])}</button>`).join('')}</div>
