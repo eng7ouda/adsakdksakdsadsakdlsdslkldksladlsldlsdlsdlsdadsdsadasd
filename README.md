@@ -17,7 +17,7 @@ The website of Fixxxo Share, in ten languages, served by GitHub Pages from `main
 | `licenses` | License texts and the source of Fixxxo USB Send |
 | `static-ip` | The page of Fixxxo Static IP. Not made by the build |
 
-`index.html`, `<language>/`, `licenses/index.html`, `sitemap.xml`, `robots.txt` and `llms.txt` are written by the build. Change the sources and run:
+`index.html`, `<language>/`, `licenses/index.html`, `sitemap.xml`, `robots.txt`, `versions.json` (the programs read it to show that an update is up) and `llms.txt` are written by the build. Change the sources and run:
 
 ```
 node build.mjs
