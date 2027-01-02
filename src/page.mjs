@@ -99,7 +99,7 @@ export function page(t, {lang, root, index, css, js, here, data}) {
   <h2>${esc(t.price.h)}</h2>
   <div class="prices">${on('tech', 'server', 'mac').map((id) => price(id, t.price[id[0]], programs[id].state === 'soon' ? t.price.ms : id === 'mac' ? t.price.mn : '', programs[id].state === 'available' && programs[id].order ? out(programs[id].order, logo('whatsapp') + `<span>${esc(t.price.b)}</span>`, 'btn whatsapp', ` data-ev="order-${id}"`) : go(id, 'btn quiet'))).join('')}</div>
   <p class="freebar">${esc(t.price.client)}</p>
-  ${facts([t.price.key, t.price.old])}
+  ${facts([t.price.pay, t.price.key, t.price.old])}
 </div></section>`,
     download: `<section class="wide" id="download">
   <h2>${esc(t.dl.h)}</h2><p class="lead">${esc(t.dl.p)}</p>

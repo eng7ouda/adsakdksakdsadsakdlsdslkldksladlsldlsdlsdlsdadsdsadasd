@@ -59,6 +59,7 @@ put('llms.txt', `# Fixxxo Share
 - FIXXXO SHARE SERVER: $${cost('server')} a year, made to run 24 hours a day
 - Fixxxo Share for Mac: $${cost('mac')} a year, takes a customer's iPhone from a Windows PC to the Mac
 - The customer's program is free
+- Payment: USDT or Binance. The details are sent on WhatsApp
 - Direct chat between customer and technician with pictures, voice messages and a bell
 - Some box programs refuse USB sharing, so a box should be tried before relying on it
 - Download, prices and support: ${site}
