@@ -11,7 +11,7 @@ const path = {
 };
 const apple = '<svg class="apple" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg>';
 export const icon = (name, cls = '') => `<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidden="true"><path d="${path[name]}"/></svg>`;
-/** The orange button of the menu. The videos are in Arabic and English, so every other language opens the English page. */
+/** The orange button of every page's head. The videos are in Arabic and English, so every other language opens the English page. */
 export const guide = (data, lang, root, index, here) => `<a class="guide" href="${root}${lang === 'ar' ? 'ar/' : ''}videos/${index}"${['ar', 'en'].includes(lang) ? '' : ' hreflang="en"'}${here ? ' aria-current="page"' : ''}>${icon('play')}${esc(data.guide.label[lang] || data.guide.label.en)}</a>`;
 // The three things of the trade, drawn once.
 const phone = '<svg class="thing" viewBox="0 0 64 96" aria-hidden="true"><rect x="9" y="3" width="46" height="82" rx="9" fill="#2b2140"/><rect x="13" y="8" width="38" height="72" rx="5" fill="#a98bf0"/><path d="M13 58 51 22v53a5 5 0 0 1-5 5H18a5 5 0 0 1-5-5z" fill="#8a63e8"/><rect x="26" y="11" width="12" height="3" rx="1.5" fill="#2b2140"/><path d="M27 85h10v8H27z" fill="#d6d1e0"/></svg>';
@@ -138,7 +138,8 @@ ${languages.map(([l]) => `<link rel="alternate" hreflang="${l}" href="${l === 'e
 ${notice.shown ? `<p class="notice">${notice.link ? `<a href="${esc(notice.link)}">${esc(t.notice)}</a>` : esc(t.notice)}</p>` : ''}
 <header class="top" id="top"><div class="wide">
   <a class="brand" href="#top" aria-label="Fixxxo Share, ${esc(t.foot.home)}"><img src="${root}img/logo.png" alt="" width="36" height="36"><b dir="ltr">Fixxxo Share</b></a>
-  <nav id="nav" aria-label="${esc(t.ui.menu)}">${nav}${guide(data, lang, root, index)}</nav>
+  <nav id="nav" aria-label="${esc(t.ui.menu)}">${nav}</nav>
+  ${guide(data, lang, root, index)}
   <details class="lang"><summary aria-label="${esc(t.ui.language)}: ${lang.toUpperCase()} ${languages.find(([l]) => l === lang)[1]}">${icon('globe')}<span data-code="${lang.toUpperCase()}">${languages.find(([l]) => l === lang)[1]}</span></summary><div>${langs}</div></details>
   <a class="btn small-btn" href="#download">${esc(t.ui.now)}</a>
   <button id="menu" type="button" aria-expanded="false" aria-controls="nav" aria-label="${esc(t.ui.menu)}">${icon('menu')}</button>
@@ -207,7 +208,7 @@ ${languages.map(([l]) => `<link rel="alternate" hreflang="${l}" href="${site}${l
 <link rel="stylesheet" href="${root}css/site.css?${css}">
 </head>
 <body>
-<header class="top"><div class="wide"><a class="brand" href="../${index}"><img src="${root}img/logo.png" alt="" width="36" height="36"><b dir="ltr">Fixxxo Share</b></a><a class="back" href="../${index}">${esc(t.lic.back)}</a></div></header>
+<header class="top"><div class="wide"><a class="brand" href="../${index}"><img src="${root}img/logo.png" alt="" width="36" height="36"><b dir="ltr">Fixxxo Share</b></a>${guide(data, lang, root, index)}<a class="back" href="../${index}">${esc(t.lic.back)}</a></div></header>
 <main class="wide lic" id="top"><h1>${esc(t.lic.h)}</h1><p class="lead">${esc(t.lic.p)}</p>
 ${part('Fixxxo USB Send 1.0.0', t.lic.send, 'GPL-3.0-only, © 2026 Fixxxo', [[files + 'fixxxo-usb-send-1.0.0-source.zip', t.lic.src], [files + 'GPL-3.0.txt', t.lic.text], ['https://github.com/dorssel/usbipd-win/tree/v5.3.0', 'usbipd-win 5.3.0']])}
 ${part('VirtualBox 7.2.2 USB', t.lic.vbox, 'GPL-3.0, © Oracle', [['https://download.virtualbox.org/virtualbox/7.2.2/', t.lic.src], [files + 'GPL-3.0.txt', t.lic.text]])}

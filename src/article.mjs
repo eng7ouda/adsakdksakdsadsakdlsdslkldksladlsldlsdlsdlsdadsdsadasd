@@ -74,7 +74,8 @@ ${shown.map((l) => `<link rel="alternate" hreflang="${l}" href="${at(l)}">`).joi
 <a class="skip" href="#main">${esc(t.ui.skip)}</a>
 <header class="top" id="top"><div class="wide">
   <a class="brand" href="${home}"><img src="${root}img/logo.png" alt="" width="36" height="36"><b dir="ltr">Fixxxo Share</b></a>
-  <nav id="nav" aria-label="${esc(t.ui.menu)}"><a href="${home}">${esc(t.foot.home)}</a><a href="${home}#editions">${esc(t.nav[0])}</a>${nav}<a href="${home}#price">${esc(t.nav[3])}</a><a href="${home}#support">${esc(t.nav[5])}</a>${guide(data, lang, root, index, path === 'videos')}</nav>
+  <nav id="nav" aria-label="${esc(t.ui.menu)}"><a href="${home}">${esc(t.foot.home)}</a><a href="${home}#editions">${esc(t.nav[0])}</a>${nav}<a href="${home}#price">${esc(t.nav[3])}</a><a href="${home}#support">${esc(t.nav[5])}</a></nav>
+  ${guide(data, lang, root, index, path === 'videos')}
   <details class="lang"><summary aria-label="${esc(t.ui.language)}: ${lang.toUpperCase()} ${esc(names[lang])}">${icon('globe')}<span data-code="${lang.toUpperCase()}">${esc(names[lang])}</span></summary><div>${shown.map((l) => `<a href="${there(l)}" lang="${l}" hreflang="${l}" data-lang="${l}"${l === lang ? ' aria-current="true"' : ''}>${esc(names[l])}</a>`).join('')}</div></details>
   <a class="btn small-btn" href="${home}#download">${esc(t.ui.now)}</a>
   <button id="menu" type="button" aria-expanded="false" aria-controls="nav" aria-label="${esc(t.ui.menu)}">${icon('menu')}</button>

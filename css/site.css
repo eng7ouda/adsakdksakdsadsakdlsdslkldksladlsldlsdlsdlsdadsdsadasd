@@ -224,12 +224,16 @@ dialog button{position:fixed;top:16px;inset-inline-end:16px;width:48px;height:48
 @media(hover:hover){.edition:hover,.cards a:hover{transform:translateY(-6px);box-shadow:0 14px 30px #1c143021}.cards img{transition:transform .5s ease}.cards a:hover img,.posts a:hover img,.page .shot:hover img{transform:scale(1.03)}.btn:hover{transform:translateY(-2px)}.btn:active{transform:scale(.98)}}}
 article td a{overflow-wrap:anywhere}
 
-/* The video guide: an orange button in the menu, and its page. */
-.top nav .guide{display:inline-flex;align-items:center;gap:6px;background:#ff8a1f;color:#2a1400;font-weight:650;padding-inline:14px;margin-inline-start:6px}.top nav .guide:hover{background:#ffa04a}.guide .i{width:16px;height:16px;fill:currentColor}
+/* The video guide: an orange button that every page shows at every width, and its page. */
+.guide{display:inline-flex;flex:none;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:8px 16px;border-radius:10px;background:#ff8a1f;color:#2a1400;font-size:15px;font-weight:650;text-decoration:none;white-space:nowrap}.guide:hover{background:#ffa04a}.guide .i{width:16px;height:16px;fill:currentColor}
+[dir=rtl] .top .guide{direction:rtl}.top .guide{margin-inline-start:auto}.top .guide~.lang,.top .guide~.back{margin-inline-start:0}
+@media(max-width:820px){.top>.wide{flex-wrap:wrap}.top .guide{order:9;width:100%;margin:0 0 10px;min-height:44px}.top .brand{margin-right:auto}html{scroll-padding-top:130px}}
 .tongue{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:28px}.tongue[hidden]{display:none}.tongue span{color:var(--soft);margin-inline-end:8px}.tongue button{min-height:44px;padding:8px 20px;border:1px solid #cfc8de;border-radius:10px;background:var(--card);cursor:pointer;font-weight:600}.tongue [aria-pressed=true]{background:var(--brand);border-color:var(--brand);color:#fff}
 .watch{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:32px;align-items:start;padding-block:40px}.watch+.watch{border-top:1px solid var(--line)}.watch video{display:block;width:100%;height:auto;aspect-ratio:16/9;border-radius:14px;border:1px solid var(--line);background:#efedfb}.watch video[hidden]{display:none}.watch video+video{margin-top:16px}
 .watch h2{font-size:clamp(24px,2.2vw,30px);margin:0}.watch ol{list-style:decimal;padding-inline-start:24px;margin-top:16px;display:grid;gap:10px}.try{padding-block:48px}.try .act{margin-top:20px}
 @media(max-width:1000px){.watch{grid-template-columns:1fr;gap:20px}}
-@media(min-width:1241px){.top>.wide{gap:14px}.top nav{gap:0}.top nav a{padding-inline:8px;flex:none}.top nav .guide{padding-inline:12px}}
-@media(min-width:1241px) and (max-width:1330px){.top>.wide{gap:10px}.top nav a{padding-inline:6px}.top nav .guide{padding-inline:9px}}
-@media(min-width:1241px){body:is(:lang(fr),:lang(pt),:lang(ru),:lang(id)) :is(.top nav a,.top .small-btn,.lang summary){font-size:14px}body:is(:lang(fr),:lang(pt),:lang(ru),:lang(id)) .top nav a:not(.guide){padding-inline:5px}body:is(:lang(fr),:lang(pt),:lang(ru),:lang(id)) .top>.wide{gap:10px}}
+@media(min-width:1241px){.top>.wide{gap:14px}.top nav{gap:0;margin-inline:auto 0}.top nav a{padding-inline:8px;flex:none}.top .guide{margin-inline:0 auto;padding-inline:12px}
+[dir=rtl] .top .brand{order:-2}[dir=rtl] .top .guide{order:-1;margin-inline:0;margin-left:auto}[dir=rtl] .top nav{margin:0 auto 0 0}}
+@media(min-width:1241px) and (max-width:1330px){.top>.wide{gap:10px}.top nav a{padding-inline:6px}.top .guide{padding-inline:9px}}
+@media(min-width:1241px){body:is(:lang(fr),:lang(pt),:lang(ru),:lang(id)) :is(.top nav a,.top .guide,.top .small-btn,.lang summary){font-size:14px}body:is(:lang(fr),:lang(pt),:lang(ru),:lang(id)) .top nav a{padding-inline:5px}body:is(:lang(fr),:lang(pt),:lang(ru),:lang(id)) .top>.wide{gap:10px}}
+@media(max-width:1240px){.top nav{inset-block-start:100%}}@media(max-width:820px){.top>.wide{padding-top:10px}}

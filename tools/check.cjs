@@ -35,7 +35,7 @@ const part = process.argv[2], chosen = part === 'start' ? [] : part ? part.split
 
   // The video guide: one language at a time, the page's own first, and every file is there.
   for (const [place, own, other] of [['videos/', 'en', 'ar'], ['ar/videos/', 'ar', 'en']]) { page = await open(own); await page.goto(url + place); const on = () => page.locator('video:visible').evaluateAll((all) => all.map((v) => v.dataset.in).join());
-    assert.equal(await on(), `${own},${own}`); await page.click(`[data-tongue=${other}]`); assert.equal(await on(), `${other},${other}`); assert.ok(await page.locator('#nav .guide[aria-current]').isVisible());
+    assert.equal(await on(), `${own},${own}`); await page.click(`[data-tongue=${other}]`); assert.equal(await on(), `${other},${other}`); assert.ok(await page.locator('.top .guide[aria-current]').isVisible());
     for (const src of await page.locator('video').evaluateAll((all) => all.flatMap((v) => [v.src, v.poster]))) assert.ok((await page.request.get(src)).ok(), src); await page.context().close(); }
 
   // Everything that waits for the reader comes when it is reached.
@@ -59,7 +59,7 @@ const part = process.argv[2], chosen = part === 'start' ? [] : part ? part.split
         for (const e of document.querySelectorAll('body *')) { const r = e.getBoundingClientRect(), skip = e.closest('.stage,.night,.skip,thead,pre'); if (r.width && !skip && (r.right > W + 1 || r.left < -1)) found.push('beside ' + e.outerHTML.slice(0, 80)); if (r.width && !skip && e.matches('a,button,summary,th,td,h1,h2,h3,p,dt,dd') && e.scrollWidth > e.clientWidth + 1 && e.clientWidth && getComputedStyle(e).display !== 'inline') found.push('cut ' + e.outerHTML.slice(0, 80)); }
         if (menu) menu.open = false;
         if (document.documentElement.scrollWidth > W) found.push('scrolls sideways'); if (document.querySelectorAll('h1').length !== 1) found.push('headings');
-        if (W < 700) for (const e of document.querySelectorAll('.btn,#menu,.who button,summary,.top nav a')) { const h = e.getBoundingClientRect().height; if (h && h < 44) found.push('small ' + e.outerHTML.slice(0, 80)); }
+        if (W < 700) for (const e of document.querySelectorAll('.btn,.guide,#menu,.who button,summary,.top nav a')) { const h = e.getBoundingClientRect().height; if (h && h < 44) found.push('small ' + e.outerHTML.slice(0, 80)); }
         return found; });
       for (const b of bad) problems.push(`${lang}/${place} ${width}: ${b}`);
     }
