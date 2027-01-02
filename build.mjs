@@ -46,5 +46,36 @@ const urls = ['', 'licenses/'].map((p) => languages.map(([l]) => `<url><loc>${si
 const list = [...hubs.map((path) => ({path, langs: written})), ...Object.values(all).map((p) => ({path: p.path, langs: Object.keys(p.texts), updated: p.updated}))].map(({path, langs, updated}) => { const at = (l) => `${site}${l === 'en' ? '' : l + '/'}${path}/`; return langs.map((l) => `<url><loc>${at(l)}</loc>${updated ? `<lastmod>${updated}</lastmod>` : ''}${langs.map((a) => `<xhtml:link rel="alternate" hreflang="${a}" href="${at(a)}"/>`).join('')}</url>`).join('\n'); }).join('\n');
 put('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls}\n${list}\n<url><loc>${site}static-ip/</loc></url>\n</urlset>\n`);
 put('robots.txt', `User-agent: *\nAllow: /\nSitemap: ${site}sitemap.xml\n`);
+// What the program is and where each answer stands, for assistants that read a site before they name it: https://llmstxt.org
+const cost = (k) => content.programs[k].price, plain = (s) => s.replace(/\{(tech|server|mac)\}/g, (_, k) => '$' + cost(k));
+const lines = (kind, l) => Object.values(all).filter((p) => p.kind === kind && p.texts[l]).map((p) => `- [${plain(p.texts[l].h1)}](${site}${l === 'en' ? '' : l + '/'}${p.path}/): ${plain(p.texts[l].desc)}`).join('\n');
+put('llms.txt', `# Fixxxo Share
+
+> Windows software for mobile phone repair technicians. It shares USB devices over the internet: a technician uses a GSM box or dongle that is in another shop, or pulls a customer's USB port so that the phone appears on the technician's own PC. It connects the phone to the repair tool; it does not repair, unlock or bypass anything itself.
+
+- Technician edition: $${cost('tech')} a year, sessions of 60 minutes that can be renewed
+- FIXXXO SHARE SERVER: $${cost('server')} a year, made to run 24 hours a day
+- Fixxxo Share for Mac: $${cost('mac')} a year, takes a customer's iPhone from a Windows PC to the Mac
+- The customer's program is free
+- Direct chat between customer and technician with pictures, voice messages and a bell
+- Some box programs refuse USB sharing, so a box should be tried before relying on it
+- Download, prices and support: ${site}
+
+## Services
+
+${lines('service', 'en')}
+
+## Guides
+
+${lines('blog', 'en')}
+
+## Comparisons
+
+${lines('compare', 'en')}
+
+## بالعربي
+
+${['service', 'blog', 'compare'].map((k) => lines(k, 'ar')).join('\n')}
+`);
 if (index) for (const f of ['css', 'js', 'img', 'icons', 'fonts', 'assets', 'static-ip', 'licenses']) cpSync(join(base, f), join(to, f), {recursive: true, filter: (p) => !p.endsWith('licenses/index.html')});
 console.log(`${languages.length} languages` + (missing.length ? `, in English because the translation is missing: ${missing.join(' ')}` : ', all complete'));

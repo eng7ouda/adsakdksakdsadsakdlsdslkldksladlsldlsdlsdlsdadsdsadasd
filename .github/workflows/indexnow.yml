@@ -1,0 +1,19 @@
+name: Tell the search engines
+on:
+  push:
+    branches: [main]
+    paths: [sitemap.xml]
+  workflow_run: {workflows: [Build the pages], types: [completed]}
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: {group: indexnow, cancel-in-progress: true}
+jobs:
+  tell:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main}
+      - run: sleep 180   # GitHub Pages needs a moment to show the new pages.
+      - run: python3 tools/indexnow.py

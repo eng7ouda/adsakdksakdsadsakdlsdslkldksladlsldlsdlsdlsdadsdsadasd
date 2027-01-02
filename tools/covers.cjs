@@ -3,6 +3,17 @@
 const {chromium} = require('playwright'), fs = require('fs'), path = require('path'), base = path.join(__dirname, '..');
 // [ground, [screen, width, distance from the side where reading starts, from the top]...]; the last one lies in front.
 const COVERS = {
+  services: ['#1c1430', ['boxes', 1250, 70, 60], ['service', 380, 830, 130]],
+  'svc-flash': ['#ff9b54', ['service', 480, 120, 50], ['tech', 1300, 690, 130]],
+  'svc-network': ['#12344d', ['tech', 1900, -620, -60]],
+  'svc-locks': ['#f2d7d5', ['chat', 1250, 80, 50]],
+  'svc-accounts': ['#d5e8d4', ['address', 430, 130, 60], ['chat', 1200, 650, 110]],
+  'svc-managed': ['#2b2b38', ['plug', 430, 160, 50], ['choose', 430, 700, 90]],
+  'svc-region': ['#bfe3e0', ['choose', 420, 90, 50], ['tech', 1400, 580, 130]],
+  'svc-root': ['#5b1830', ['service', 560, 360, 40]],
+  'svc-data': ['#e9e2cf', ['take', 1350, 70, 60]],
+  'svc-clean': ['#c7d7ff', ['chat', 1700, -430, -120]],
+  'svc-usb': ['#ffd76e', ['plug', 560, 110, 40], ['taken', 1100, 730, 120]],
   'choose-software': ['#d9ccff', ['tech', 820, 60, 70], ['choose', 380, 820, 60]],
   'customer-port': ['#ffe0a6', ['address', 480, 90, 50], ['tech', 1100, 620, 120]],
   'box-server': ['#2a1f0a', ['server', 1130, 75, 50]],

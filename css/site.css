@@ -222,3 +222,4 @@ dialog button{position:fixed;top:16px;inset-inline-end:16px;width:48px;height:48
 .slide.on img{animation:near 7s ease-out both}@keyframes near{to{transform:scale(1.06)}}
 .edition,.cards a,.prices article,.files li,.shot img,.btn{transition:transform .25s ease,box-shadow .25s ease,background-color .15s ease,border-color .15s ease}
 @media(hover:hover){.edition:hover,.cards a:hover{transform:translateY(-6px);box-shadow:0 14px 30px #1c143021}.cards img{transition:transform .5s ease}.cards a:hover img,.posts a:hover img,.page .shot:hover img{transform:scale(1.03)}.btn:hover{transform:translateY(-2px)}.btn:active{transform:scale(.98)}}}
+article td a{overflow-wrap:anywhere}
