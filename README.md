@@ -6,6 +6,7 @@ The website of Fixxxo Share, in ten languages, served by GitHub Pages from `main
 | --- | --- |
 | `i18n/<language>.json` | All texts of one language. A missing text shows in English, and the build names it |
 | `content/plans.json` | Prices of the 3 and 6 month plans. Only this file changes them, not the dashboard |
+| `content/egp.json` | The dollar in Egyptian pounds on Binance P2P, for the Arabic page. `.github/workflows/egp.yml` renews it every third day with `tools/egp.mjs` (test: `node tools/egp.test.mjs`) |
 | `content/site.json` | Programs, prices, offers, versions, links, the order of the sections, the languages. The dashboard writes this file and `i18n` |
 | `src/config.mjs` | The address of the site and the sources of the comparison |
 | `src/page.mjs` | The page and the open source page |

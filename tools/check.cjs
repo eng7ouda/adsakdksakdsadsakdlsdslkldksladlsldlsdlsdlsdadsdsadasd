@@ -28,6 +28,10 @@ const part = process.argv[2], chosen = part === 'start' ? [] : part ? part.split
   for (const [id, costs] of [['tech', [10, 15, 20]], ['server', [25, 35, 50]]]) for (const [i, cost] of costs.entries()) { const card = page.locator(`.prices .${id}`); await card.locator('label').nth(i).click(); assert.ok((await card.locator('label').nth(i).innerText()).includes('$' + cost), id + cost);
     const order = card.locator('.btn:visible'); assert.equal(await order.count(), 1); if (i < 2) { const text = decodeURIComponent(await order.getAttribute('href')); assert.ok(text.includes(['3', '6'][i] + ' months: $' + cost), text); } }
   assert.equal(await page.locator('.prices .mac label').count(), 0); assert.equal(await page.locator('.prices .mac .btn:visible').count(), 1);
+  // Pounds stand on the Arabic page alone, and its orders carry the same sum.
+  { const {rate} = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '../content/egp.json'))), want = (c) => (Math.round(c * rate / 5) * 5).toLocaleString('en-US') + ' جنيه', ar = await open('ar'); await ar.goto(url + 'ar/'); assert.equal(await page.locator('.prices b small').count(), 0);
+    assert.deepEqual(await ar.locator('.prices b small').allInnerTexts(), [10, 15, 20, 25, 35, 50, 50].map(want)); const text = async (c) => decodeURIComponent(await ar.locator('.prices .tech ' + c).getAttribute('href'));
+    assert.ok((await text('.o6')).endsWith('$15\n' + want(15))); assert.ok((await text('.o12')).endsWith('20$\n' + want(20))); await ar.context().close(); }
   await page.locator('#faq summary').first().click(); assert.ok(await page.locator('#faq details p').first().isVisible());
   assert.equal(new Set(await page.locator('[data-ev^=download-]').evaluateAll((all) => all.map((a) => a.href))).size, 1, 'one folder has every program');
   await page.setViewportSize({width: 390, height: 800}); await page.evaluate(() => scrollTo(0, 0)); await page.click('#menu'); await page.click('#nav a[href="#faq"], #nav a[href="#price"]'); assert.ok(!await page.isVisible('#nav')); await page.context().close();

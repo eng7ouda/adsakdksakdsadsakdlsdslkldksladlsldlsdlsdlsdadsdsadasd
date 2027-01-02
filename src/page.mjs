@@ -20,7 +20,10 @@ const plug = '<svg class="plug" viewBox="0 0 48 24" aria-hidden="true"><path d="
 
 /** One language of the page. `root` leads from the page to the site's own folder, `index` is added to links to folders in a preview from files. */
 export function page(t, {lang, root, index, css, js, here, data}) {
-  const {programs, links, languages, sections, notice, stats} = data, on = (...ids) => ids.filter((id) => programs[id].shown);
+  const {links, languages, sections, notice, stats} = data, on = (...ids) => ids.filter((id) => programs[id].shown);
+  const egp = lang === 'ar' ? data.egp : null, inPounds = (cost) => egp ? (Math.round(cost * egp.rate / 5) * 5).toLocaleString('en-US') + ' جنيه' : '', pounds = (cost) => egp ? `<small dir="rtl">${esc(inPounds(cost))}</small>` : '';
+  // An offer has a last day, so only a price that stays is written into the order.
+  const programs = egp ? Object.fromEntries(Object.entries(data.programs).map(([id, p]) => [id, p.price && p.order && !p.offer ? {...p, order: p.order.replace(/%0A|$/, (rest) => encodeURIComponent('\n' + inPounds(p.price)) + rest)} : p])) : data.programs;
   const rtl = lang === 'ar', shots = rtl ? 'ar' : 'en', home = lang === 'en' ? site : site + lang + '/', dir = (l) => (l === 'en' ? root || './' : root + l + '/') + index;
   const cell = (v) => v === '+' ? `<span class="yes">${icon('check')}${esc(t.ui.yes)}</span>` : v === '-' ? `<span class="nope">${icon('dash')}${esc(t.ui.no)}</span>` : `<bdi>${esc(v)}</bdi>`;
   const table = (cls, head, rows, name) => `<table class="${cls}" aria-label="${esc(name)}"><thead><tr>${head.map((h) => `<th scope="col">${h === 'Mac' ? apple : ''}<bdi>${esc(h)}</bdi></th>`).join('')}</tr></thead><tbody>${rows.map(([h, ...cells]) => `<tr><th scope="row">${esc(h)}</th>${cells.map((c, i) => `<td data-l="${esc(head[i + 1])}">${cell(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
@@ -32,8 +35,9 @@ export function page(t, {lang, root, index, css, js, here, data}) {
   // Where an edition is presented: the subscription first, the download beside it.
   const both = (id, gold = '') => { const p = programs[id]; return p.state === 'available' && p.order && p.download ? out(p.order, logo('whatsapp') + `<span>${esc(id === 'server' ? t.server.b : t.price.b)}</span>`, 'btn whatsapp', ` data-ev="order-${id}"`) + go(id, 'btn quiet') : go(id, 'btn' + gold); };
   const state = (id) => programs[id].state === 'soon' ? t.ui.soon : programs[id].state === 'off' ? t.ui.off : id === 'client' ? t.ui.free : id === 'mac' ? t.macs.status : t.ui.available;
+  // The Arabic page also names the price in pounds, to the nearest five, and its orders carry it.
   // An offer stands beside the usual price, and js/site.js takes it away after its last day.
-  const sum = (id) => { const {price, offer} = programs[id]; return `<b dir="ltr" class="usual">$${price}</b>${offer ? `<b dir="ltr" class="offer" data-until="${esc(offer.until)}">$${offer.price}</b>` : ''}`; };
+  const sum = (id) => { const {price, offer} = programs[id]; return `<b dir="ltr" class="usual">$${price}${pounds(price)}</b>${offer ? `<b dir="ltr" class="offer" data-until="${esc(offer.until)}">$${offer.price}${pounds(offer.price)}</b>` : ''}`; };
   const picture = (id) => programs[id].picture ? `<button class="shot" type="button" data-zoom aria-label="${esc(t.ui.zoom)}: ${esc(programs[id].name)}"><img src="${root}${esc(programs[id].picture)}" alt="${esc(programs[id].name)}" width="1680" height="1050" loading="lazy" decoding="async"></button>` : shot(programs[id].shot, programs[id].name);
   const list = (items) => `<ul class="ticks">${items.map((x) => `<li>${icon('check')}<span>${esc(x)}</span></li>`).join('')}</ul>`;
   const facts = (items) => `<dl class="facts">${items.map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>`;
@@ -41,8 +45,8 @@ export function page(t, {lang, root, index, css, js, here, data}) {
   const edition = (id) => `<article class="edition ${id}"><p class="fits">${esc(t[id].t)}</p><h3>${id === 'mac' ? apple : ''}<bdi>${programs[id].name}</bdi></h3>${programs[id].state === 'available' ? '' : `<span class="tag">${esc(state(id))}</span>`}<p>${esc(t[id].d)}</p>${list(t[id].f)}${id === 'server' && programs.server.order && programs.server.state === 'available' ? out(programs.server.order, logo('whatsapp') + `<span>${esc(t.server.b)}</span>`, 'btn whatsapp', ' data-ev="order-server"') : id === 'mac' && programs.mac.order && programs.mac.state === 'available' ? out(programs.mac.order, logo('whatsapp') + `<span>${esc(t.mac.b)}</span>`, 'btn whatsapp', ' data-ev="order-mac"') : go(id)}</article>`;
   // 3 and 6 months from content/plans.json, the year from content/site.json. Every plan has its own order, and the style sheet shows the one of the chosen plan.
   const plans = (id) => Object.entries(data.plans?.[id] || {}).map(([months, cost], i) => ({months, cost, name: t.price.plans[i + 1]}));
-  const choice = (id) => `<fieldset><legend>${esc(t.price.plans[0])}</legend>${plans(id).map((p) => `<label><input type="radio" name="plan-${id}" class="m${p.months}"><span>${esc(p.name)}</span><b dir="ltr">$${p.cost}</b></label>`).join('')}<label><input type="radio" name="plan-${id}" class="m12" checked><span>${esc(t.price.plans[3])}<small>${esc(t.price.plans[4])}</small></span>${sum(id)}</label></fieldset>`;
-  const orders = (id, text) => plans(id).map((p) => out(data.links.whatsapp + '?text=' + encodeURIComponent(`${programs[id].name}, ${p.months} months: $${p.cost}`), text, `btn whatsapp o${p.months}`, ` data-ev="order-${id}"`)).join('') + out(programs[id].order, text, 'btn whatsapp o12', ` data-ev="order-${id}"`);
+  const choice = (id) => `<fieldset><legend>${esc(t.price.plans[0])}</legend>${plans(id).map((p) => `<label><input type="radio" name="plan-${id}" class="m${p.months}"><span>${esc(p.name)}</span><b dir="ltr">$${p.cost}${pounds(p.cost)}</b></label>`).join('')}<label><input type="radio" name="plan-${id}" class="m12" checked><span>${esc(t.price.plans[3])}<small>${esc(t.price.plans[4])}</small></span>${sum(id)}</label></fieldset>`;
+  const orders = (id, text) => plans(id).map((p) => out(data.links.whatsapp + '?text=' + encodeURIComponent(`${programs[id].name}, ${p.months} months: $${p.cost}` + (inPounds(p.cost) && '\n' + inPounds(p.cost))), text, `btn whatsapp o${p.months}`, ` data-ev="order-${id}"`)).join('') + out(programs[id].order, text, 'btn whatsapp o12', ` data-ev="order-${id}"`);
   const sold = (id) => plans(id).length && programs[id].state === 'available' && programs[id].order;
   const price = (id, text, note, button) => `<article class="${id}"><h3>${id === 'mac' ? apple : ''}<bdi>${programs[id].name}</bdi></h3><p>${esc(text)}</p>${sold(id) ? choice(id) : `<p class="sum">${sum(id)} <span>${esc(t.ui.year)}</span></p>`}${note ? `<p class="small">${esc(note)}</p>` : ''}${button}</article>`;
   const row = (id, need, note) => { const p = programs[id], data = [p.version && `${esc(t.ui.version)} <bdi>${p.version}</bdi>`, p.size && `<bdi>${p.size}</bdi>`].filter(Boolean).join(' · ');
@@ -103,6 +107,7 @@ export function page(t, {lang, root, index, css, js, here, data}) {
     price: `<section class="band" id="price"><div class="wide">
   <h2>${esc(t.price.h)}</h2>
   <div class="prices">${on('tech', 'server', 'mac').map((id) => price(id, t.price[id[0]], programs[id].state === 'soon' ? t.price.ms : id === 'mac' ? t.price.mn : '', sold(id) ? orders(id, logo('whatsapp') + `<span>${esc(t.price.b)}</span>`) : programs[id].state === 'available' && programs[id].order ? out(programs[id].order, logo('whatsapp') + `<span>${esc(t.price.b)}</span>`, 'btn whatsapp', ` data-ev="order-${id}"`) : go(id, 'btn quiet'))).join('')}</div>
+  ${egp ? `<p class="small rate">${`الأسعار بالجنيه المصري محسوبة على سعر الدولار في Binance P2P: الدولار = ${esc(egp.rate)} جنيه، بتاريخ ${new Date(egp.date).toLocaleDateString('ar-EG-u-nu-latn', {day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC'})}. بتتحدّث كل 3 أيام.`}</p>` : ''}
   <p class="freebar">${esc(t.price.client)}</p>
   ${facts([t.price.pay, t.price.key, t.price.old])}
 </div></section>`,

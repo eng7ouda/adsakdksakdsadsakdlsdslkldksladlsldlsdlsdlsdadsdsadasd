@@ -28,6 +28,8 @@ data.offer = Object.fromEntries(languages.map(([l]) => [l, texts[l].ui.here]));
 data.written = Object.fromEntries(written.map((l) => [l, [['compare', words[l].compare], ['blog', words[l].blog], ...Object.values(all).filter((p) => p.texts[l] && p.kind !== 'blog').map((p) => [p.path, p.name || p.texts[l].short || p.texts[l].h1])]]));
 // The shorter plans of an edition. The price of a year is in content/site.json, where the dashboard changes it.
 data.plans = JSON.parse(read('content/plans.json'));
+// What one dollar costs in pounds: tools/egp.mjs writes it. Without the file no price stands in pounds.
+data.egp = existsSync(join(base, 'content/egp.json')) ? JSON.parse(read('content/egp.json')) : null;
 data.guide = JSON.parse(read('content/pages/videos.json'));
 const here = languages.map(([l]) => [l, texts[l].ui.here]);
 for (const [lang] of languages) {
