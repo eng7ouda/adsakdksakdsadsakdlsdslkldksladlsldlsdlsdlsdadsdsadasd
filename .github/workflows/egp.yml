@@ -1,0 +1,26 @@
+# The prices in Egyptian pounds follow the dollar on Binance P2P. It looks every day and changes the price every third day, so a day that failed is made up on the next.
+name: Dollar in pounds
+on:
+  schedule: [{cron: '23 5 * * *'}]
+  workflow_dispatch: {inputs: {now: {description: 'Change it at once', type: boolean, default: true}}}
+permissions:
+  contents: write
+  pages: write
+concurrency: {group: build, cancel-in-progress: false}
+jobs:
+  egp:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main}
+      - run: node tools/egp.mjs ${{ inputs.now && 'now' || '' }}
+      - run: node build.mjs
+      - name: Keep the prices, if they changed
+        env: {GH_TOKEN: '${{ github.token }}'}
+        run: |
+          git add -A
+          git diff --cached --quiet && exit 0
+          git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -qm "The dollar in pounds"
+          git push
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
