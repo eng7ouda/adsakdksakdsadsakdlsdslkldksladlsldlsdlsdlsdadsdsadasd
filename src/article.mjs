@@ -41,7 +41,7 @@ export function render(body, {link, words, root, lang}) {
 }
 const table = (head, rows, cell) => `<table class="stack${head.length < 4 ? ' versus' : ''}"><thead><tr>${head.map((h) => h ? `<th scope="col">${esc(h)}</th>` : '<td></td>').join('')}</tr></thead><tbody>${rows.map(([h, ...r]) => `<tr><th scope="row">${cell(h)}</th>${r.map((c, i) => `<td data-l="${esc(head[i + 1])}"><span>${cell(c)}</span></td>`).join('')}</tr>`).join('')}</tbody></table>`;
 
-const prices = (s, data) => s.replace(/\{(tech|server|mac)\}/g, (_, id) => '$' + data.programs[id].price);
+const prices = (s, data) => s.replace(/\{(tech|server|mac)(?:-(3|6))?\}/g, (_, id, months) => '$' + (months ? data.plans[id][months] : data.programs[id].price));
 const day = (d, lang) => new Date(d).toLocaleDateString(lang === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB', {dateStyle: 'long', timeZone: 'UTC'});
 
 /** What every one of these pages has around its text. The menu of languages always names all of them: one that has no such page opens its start page. `has` are the languages that this page is written in. */

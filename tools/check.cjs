@@ -24,6 +24,10 @@ const part = process.argv[2], chosen = part === 'start' ? [] : part ? part.split
   await page.click('[data-who=cust]'); assert.ok(!await page.isVisible('#for-tech') && await page.isVisible('#for-cust')); assert.equal(await page.locator('#editions .edition:visible').count(), 1);
   await page.keyboard.press('Tab'); await page.keyboard.press('Enter'); assert.ok(await page.isVisible('#for-tech'), 'with the keyboard');
   await page.locator('#server .shot').click(); await page.waitForSelector('#viewer img', {state: 'visible'}); await page.keyboard.press('Escape'); assert.ok(!await page.isVisible('#viewer'));
+  // Each plan opens WhatsApp with its own order, and the Mac has the year alone.
+  for (const [id, costs] of [['tech', [10, 15, 20]], ['server', [25, 35, 50]]]) for (const [i, cost] of costs.entries()) { const card = page.locator(`.prices .${id}`); await card.locator('label').nth(i).click(); assert.ok((await card.locator('label').nth(i).innerText()).includes('$' + cost), id + cost);
+    const order = card.locator('.btn:visible'); assert.equal(await order.count(), 1); if (i < 2) { const text = decodeURIComponent(await order.getAttribute('href')); assert.ok(text.includes(['3', '6'][i] + ' months: $' + cost), text); } }
+  assert.equal(await page.locator('.prices .mac label').count(), 0); assert.equal(await page.locator('.prices .mac .btn:visible').count(), 1);
   await page.locator('#faq summary').first().click(); assert.ok(await page.locator('#faq details p').first().isVisible());
   assert.equal(new Set(await page.locator('[data-ev^=download-]').evaluateAll((all) => all.map((a) => a.href))).size, 1, 'one folder has every program');
   await page.setViewportSize({width: 390, height: 800}); await page.evaluate(() => scrollTo(0, 0)); await page.click('#menu'); await page.click('#nav a[href="#faq"], #nav a[href="#price"]'); assert.ok(!await page.isVisible('#nav')); await page.context().close();

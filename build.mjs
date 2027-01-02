@@ -26,6 +26,8 @@ for (const [id, p] of Object.entries(JSON.parse(read('content/pages/pages.json')
 const written = languages.map(([l]) => l).filter((l) => words[l]), hubs = ['compare', 'blog'];
 data.offer = Object.fromEntries(languages.map(([l]) => [l, texts[l].ui.here]));
 data.written = Object.fromEntries(written.map((l) => [l, [['compare', words[l].compare], ['blog', words[l].blog], ...Object.values(all).filter((p) => p.texts[l] && p.kind !== 'blog').map((p) => [p.path, p.name || p.texts[l].short || p.texts[l].h1])]]));
+// The shorter plans of an edition. The price of a year is in content/site.json, where the dashboard changes it.
+data.plans = JSON.parse(read('content/plans.json'));
 data.guide = JSON.parse(read('content/pages/videos.json'));
 const here = languages.map(([l]) => [l, texts[l].ui.here]);
 for (const [lang] of languages) {
@@ -55,8 +57,8 @@ put('llms.txt', `# Fixxxo Share
 
 > Windows software for mobile phone repair technicians. It shares USB devices over the internet: a technician uses a GSM box or dongle that is in another shop, or pulls a customer's USB port so that the phone appears on the technician's own PC. It connects the phone to the repair tool; it does not repair, unlock or bypass anything itself.
 
-- Technician edition: $${cost('tech')} a year, sessions of 60 minutes that can be renewed
-- FIXXXO SHARE SERVER: $${cost('server')} a year, made to run 24 hours a day
+- Technician edition: $${data.plans.tech[3]} for 3 months, $${data.plans.tech[6]} for 6 months, $${cost('tech')} a year, sessions of 60 minutes that can be renewed
+- FIXXXO SHARE SERVER: $${data.plans.server[3]} for 3 months, $${data.plans.server[6]} for 6 months, $${cost('server')} a year, made to run 24 hours a day
 - Fixxxo Share for Mac: $${cost('mac')} a year, takes a customer's iPhone from a Windows PC to the Mac
 - The customer's program is free
 - Payment: USDT or Binance. The details are sent on WhatsApp

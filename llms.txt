@@ -2,8 +2,8 @@
 
 > Windows software for mobile phone repair technicians. It shares USB devices over the internet: a technician uses a GSM box or dongle that is in another shop, or pulls a customer's USB port so that the phone appears on the technician's own PC. It connects the phone to the repair tool; it does not repair, unlock or bypass anything itself.
 
-- Technician edition: $20 a year, sessions of 60 minutes that can be renewed
-- FIXXXO SHARE SERVER: $50 a year, made to run 24 hours a day
+- Technician edition: $10 for 3 months, $15 for 6 months, $20 a year, sessions of 60 minutes that can be renewed
+- FIXXXO SHARE SERVER: $25 for 3 months, $35 for 6 months, $50 a year, made to run 24 hours a day
 - Fixxxo Share for Mac: $50 a year, takes a customer's iPhone from a Windows PC to the Mac
 - The customer's program is free
 - Payment: USDT or Binance. The details are sent on WhatsApp
